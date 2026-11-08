@@ -8,3 +8,4 @@ notebook walks through doing that from Colab.
 | Name | GitHub username |
 |---|---|
 | | |
+| Abdullah Wassal | abdullah-wassal |
