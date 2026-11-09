@@ -10,14 +10,13 @@ decision the score feeds and who acts on it.
 
 ## 2. Data and Splitting
 
-The dataset
+As the data points are related to time, the validation set is a latter fraction of the training pool that includes all data points past a specific time cutoff. This cutoff is chosen such that the validation set is 20 percent of the training pool, and the training set is 80 percent. The data is then deduplicated such that any identical data points appearing in both sets are removed from the training set and kept in the validation set. (How do we choose the proportions? and better name for training pool?)
 
-The validation set comes only from the training pool (months 0 to 2), so all tuning and model choices use just that data. The deployment months (3 to 7) are never loaded for training or exploration and are scored only at D3, one month at a time.
+The test data (deployment months 3 to 7) is kept in a separate deployment dict from load_track10, and is never used for training or validation which use only train_pool (months 0 to 2).
 
-Leakage checks:
+Leakage checks: (Should I elaborate on why these make sense ? )
 1. Checks that there are no duplicate data points present in both the training and validation sets. 
 2. Checks that all data points in the training set are before (in terms of time) those in the validation set. 
-(Should I elaborate on why these make sense ? )
 
 ## 3. Exploratory Data Analysis
 
