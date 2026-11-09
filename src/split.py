@@ -23,6 +23,8 @@ import pandas as pd
 import config
 from src import data
 
+VALID_FRAC = 0.2 # Fraction of training period (by time) reservation for validation
+
 
 def make_validation_split(pool: pd.DataFrame):
     """Return (train, valid), both DataFrames, carved from the train pool.
@@ -30,7 +32,18 @@ def make_validation_split(pool: pd.DataFrame):
     TODO D1.2: implement, then run `pytest tests/test_leakage.py`. The
     checks there (and in check_split) are the ones your report describes.
     """
-    raise NotImplementedError("TODO D1.2: implement make_validation_split in src/split.py")
+    id_col, time_col = default_columns()
+    cutoff = pool[time_col].quantile(1 - VALID_FRAC) # time cutoff value between training and validation sets
+
+    valid = pool[pool[time_col] >= cutoff]
+    train = pool[pool[time_col] < cutoff]
+
+    if id_col is not None:
+        train = train[~train[id_col].isin(valid[id_col])] #Deduplication
+
+    
+    return train.reset_index(drop=True), valid.reset_index(drop=True)
+    # raise NotImplementedError("TODO D1.2: implement make_validation_split in src/split.py")
 
 
 def check_split(train: pd.DataFrame, valid: pd.DataFrame, id_col=None, time_col=None) -> None:
