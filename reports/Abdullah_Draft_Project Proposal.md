@@ -3,10 +3,6 @@
 Team:  8
 Track:  10
 
-Write under each heading, keep the whole thing to one page, then export to
-`reports/Project Proposal.pdf` and push both files. The deliverable document
-says what each part needs; the one-line reminders here are just that.
-
 ## 1. Problem Statement
 
 Three or four sentences: what you predict, from what information, which
@@ -14,10 +10,20 @@ decision the score feeds and who acts on it.
 
 ## 2. Data and Splitting
 
-Where your validation set comes from, how the test set stays untouched until
-D3, and the two leakage checks you ran.
+The dataset
+
+The validation set comes only from the training pool (months 0 to 2), so all tuning and model choices use just that data. The deployment months (3 to 7) are never loaded for training or exploration and are scored only at D3, one month at a time.
+
+Leakage checks:
+1. Checks that there are no duplicate data points present in both the training and validation sets. 
+2. Checks that all data points in the training set are before (in terms of time) those in the validation set. 
+(Should I elaborate on why these make sense ? )
 
 ## 3. Exploratory Data Analysis
+
+Plot 1: Class Distribution. The overwhelming majority of applications are legitimate. Out of nearly 400,000 applications in the training pool, only 3,896 are fraudulent (~0.98%).
+
+Plot 2: Fraud Rate by Age Group: There is a strong positive correlation between the proportion of fraudulent applications and the associated applicant age. An application with a higher applicant age is more likely to be fraudulent.
 
 Two plots with a sentence or two under each: class balance, and one way
 fraud differs from legitimate activity.
