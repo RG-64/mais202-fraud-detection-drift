@@ -1,7 +1,7 @@
 # Project Proposal (Deliverable 1)
 
-Team:  
-Track:  
+Team:  8
+Track:  10
 
 Write under each heading, keep the whole thing to one page, then export to
 `reports/Project Proposal.pdf` and push both files. The deliverable document
