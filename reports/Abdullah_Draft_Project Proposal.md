@@ -24,9 +24,6 @@ Plot 1: Class Distribution. The overwhelming majority of applications are legiti
 
 Plot 2: Fraud Rate by Age Group: There is a strong positive correlation between the proportion of fraudulent applications and the associated applicant age. An application with a higher applicant age is more likely to be fraudulent.
 
-Two plots with a sentence or two under each: class balance, and one way
-fraud differs from legitimate activity.
-
 ## 4. Features or Representation
 
 Three features (`src/features.py`), each with why it should help and why it
