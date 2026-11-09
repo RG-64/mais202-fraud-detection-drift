@@ -23,7 +23,7 @@ import pandas as pd
 import config
 from src import data
 
-VALID_FRAC = 0.2 # Fraction of training period (by time) reservation for validation
+VALID_FRAC = 0.2 # Fraction of training period (by time) reserved for validation
 
 
 def make_validation_split(pool: pd.DataFrame):
