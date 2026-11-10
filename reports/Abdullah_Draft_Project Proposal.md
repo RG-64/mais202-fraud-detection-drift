@@ -1,6 +1,7 @@
 # Project Proposal (Deliverable 1)
 
 Team:  8
+
 Track:  10
 
 ## 1. Problem Statement
@@ -46,6 +47,11 @@ The costs in `src/decision.py`, each with a sentence behind it.
 
 ## 7. Mentor Feedback
 
-What was raised in the first mentor session and what changed, or why it
+Our questions:
+
+1. Problem statement: threshold for retraining? and do we retrain on new data only or on all data?
+2. How do we decide the train/validation split fractions?
+
+
 didn't.
 
