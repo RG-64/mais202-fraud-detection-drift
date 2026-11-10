@@ -18,33 +18,35 @@ import numpy as np
 import pandas as pd
 
 
-def example_amount_is_round(df: pd.DataFrame, amount_col: str = "amt") -> pd.Series:
-    """1 if the amount is a whole number of dollars, else 0.
+def credit_limit_to_income(df: pd.DataFrame) -> pd.Series:
+    """Requested credit limit relative to income.
 
-    The example, not a feature you should rely on. It shows the shape: one
-    row in, one value out, nothing looked up from other rows, so there is no
-    way for it to see the future.
+    A large limit request relative to income is riskier. Uses only fields on
+    the application itself. Zero income gives NaN rather than infinity.
     """
-    amount = df[amount_col].astype("float64")
-    return (np.isclose(amount, np.round(amount))).astype("int8")
+    income = df["income"].astype("float64").replace(0, np.nan)
+    return (df["proposed_credit_limit"].astype("float64") / income).astype("float32")
 
 
-# TODO D1.4: write at least three features of your own below, one function
-# each, and say in the report why each should help and why it can't see the
-# future. If your track works with text (Track 6), write the function that
-# turns a hostname into model input here instead, and explain what it keeps
-# and what it throws away.
+def address_history_missing(df: pd.DataFrame) -> pd.Series:
+    """1 if the current-address history is missing (coded -1), else 0."""
+    return (df["current_address_months_count"] == -1).astype("int8")
+
+
+def recent_velocity_spike(df: pd.DataFrame) -> pd.Series:
+    """Application rate over the last 6 hours relative to the last 4 weeks.
+
+    Near 1 is normal; well above 1 means a recent burst. A zero 4-week rate
+    gives NaN rather than infinity.
+    """
+    baseline = df["velocity_4w"].astype("float64").replace(0, np.nan)
+    return (df["velocity_6h"].astype("float64") / baseline).astype("float32")
 
 
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Assemble the feature table your model trains on.
-
-    Call your feature functions here so that the notebook, the tests and
-    predict() all build features the same way. Start with the example and
-    replace it as you go.
-    """
+    """Assemble the feature table, one column per feature function."""
     out = pd.DataFrame(index=df.index)
-    # TODO D1.4: replace the example with your features.
-    if "amt" in df.columns:
-        out["amount_is_round"] = example_amount_is_round(df)
+    out["credit_limit_to_income"] = credit_limit_to_income(df)
+    out["address_history_missing"] = address_history_missing(df)
+    out["recent_velocity_spike"] = recent_velocity_spike(df)
     return out
