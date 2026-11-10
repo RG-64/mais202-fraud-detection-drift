@@ -30,10 +30,15 @@ Plot 1: Class Distribution. The overwhelming majority of applications are legiti
 
 Plot 2: Fraud Rate by Age Group: There is a strong positive correlation between the proportion of fraudulent applications and the associated applicant age. An application with a higher applicant age is more likely to be fraudulent.
 
-## 4. Features or Representation
+## 4. Features
 
-Three features (`src/features.py`), each with why it should help and why it
-can't see the future. Text tracks: how a raw input becomes model input.
+The following initial three starter features were added. Each feature is computed only from the fields of a single application, so that no future data is used.
+
+1. credit_limit_to_income is the requested credit limit divided by the applicant’s income. A large limit request relative to income may be riskier, and the ratio is likely to be more relevant to fraud patterns than either field on its own.
+
+2. address_history_missing is 1 if the length of the applicant’s current-address history is missing (coded -1 in the data), otherwise 0. A missing address history may be a sign of a thin or fabricated identity, and the flag stops a model from treating -1 as a real length of time.
+
+3. recent_velocity_spike is the application rate over the last 6 hours divided by the rate over the last 4 weeks. A value close to 1 is indicative of normal activity, while a value well above 1 indicates a recent burst, which can signal coordinated fraud attempts that neither raw rate shows alone.
 
 ## 5. Evaluation Metric
 
@@ -50,8 +55,6 @@ The costs in `src/decision.py`, each with a sentence behind it.
 Our questions:
 
 1. Problem statement: threshold for retraining? and do we retrain on new data only or on all data?
-2. How do we decide the train/validation split fractions?
-
-
-didn't.
+2. Split: How do we decide the train/validation split fractions?
+4. Features: Any particular features we should focus on?
 
