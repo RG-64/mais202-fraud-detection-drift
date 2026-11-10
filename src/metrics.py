@@ -51,8 +51,34 @@ def threshold_at_fpr(y_true, scores, max_fpr):
     Edge cases: no legitimate rows -> FPR is 0 at every t -> return min(scores).
     Empty input -> float('inf').
     """
-    raise NotImplementedError(_TODO.format(name="threshold_at_fpr"))
+    y_true = np.asarray(y_true)
+    scores = np.asarray(scores, dtype="float64")
 
+    if len(scores) == 0:
+        return float("inf")
+
+    legit = np.sort(scores[y_true == 0])[::-1]  # legitimate scores, highest first
+    n = len(legit)
+    if n == 0:
+        return float(scores.min())  # FPR is 0 at every threshold
+
+    # Largest number of legitimate rows we may flag while FPR <= max_fpr.
+    # Division is compared directly to avoid float surprises like 0.29 * 100.
+    k = int(np.floor(max_fpr * n))
+    while k + 1 <= n and (k + 1) / n <= max_fpr:
+        k += 1
+    while k > 0 and k / n > max_fpr:
+        k -= 1
+
+    if k >= n:
+        return float(scores.min())  # budget allows flagging everything
+
+    # Flagging legit rows with score >= t gives at most k false positives
+    # exactly when t is strictly above the (k+1)-th highest legit score.
+    # Take the smallest candidate (distinct score) above it, else +inf.
+    candidates = np.unique(scores)
+    i = np.searchsorted(candidates, legit[k], side="right")
+    return float(candidates[i]) if i < len(candidates) else float("inf")
 
 def recall_at_fpr(y_true, scores, max_fpr):
     """Share of fraud caught at threshold_at_fpr(y_true, scores, max_fpr).
@@ -60,8 +86,15 @@ def recall_at_fpr(y_true, scores, max_fpr):
     recall = (fraud rows with score >= t) / (fraud rows).
     No fraud rows -> float('nan').
     """
-    raise NotImplementedError(_TODO.format(name="recall_at_fpr"))
+    y_true = np.asarray(y_true)
+    scores = np.asarray(scores, dtype="float64")
 
+    fraud = scores[y_true == 1]
+    if len(fraud) == 0:
+        return float("nan")
+
+    t = threshold_at_fpr(y_true, scores, max_fpr)
+    return float(np.mean(fraud >= t))
 
 # ---------------------------------------------------------------------------
 # Track 1: FPR at a fixed recall
