@@ -50,13 +50,21 @@ Recall at 5% FPR:	0.000
 Accuracy: 0.991
 
 The baseline’s recall is exactly 0 because all scores are tied. Ties are flagged together or not at all, and flagging everything would mean a 100% FPR, so the threshold is set above every score and nothing is flagged.
-
+A fraction of the missed-drift cost plus the investigation, e.g. half of (fraud, keep) + $200
 Because none of the fraudulent applications are flagged (as shown by recall = 0), the accuracy is equal to 1 - fraud rate. The accuracy is high because there is a very low fraud rate, so predicting "legitimate" every time is correct almost every time but provides no value as a metric for fraud detection. Thus, recall at a fixed FPR is the more useful metric because it measures how much fraud is flagged under a fixed cost to legitimate consumers.
 
 ## 6. Cost of Errors
 
-The costs in `src/decision.py`, each with a sentence behind it.
+We have not finalised this yet.
 
+We have to estimate monetary costs for each of the following decisions/situations, to be used for setting our decision thresholds in the future:
+
+1. (legit, keep) -> The monitor decides not to keep the current model (no retrain) and there is no significant drift in the model score -> cost = 0
+2. (legit, alert) -> The monitor alerts analysts to review the performance of the current model but does not automatically retrain. Upon review, analysts find no significant increase in fraud and do not choose to retrain. -> cost is the hours spent * hourly rate of the analysts who review the data (how much?)
+3. (legit, retrain) -> The monitor incorrectly decides to retrain even though the model was still effective -> cost = cost of retrain (how much?)
+4. (fraud, keep) -> The monitor incorrectly decides to keep the current model even though there is significant drift -> cost = cost of missed fraud to the bank (how do we evaluate this numerically?)
+5. (fraud, alert) -> The monitor correctly detects drift and alerts analysts but does not automatically decide to retrain -> cost = a fraction of the missed-drift cost + number 2 + cost of retrain (?)
+6. (fraud, retrain) -> The monitor correctly finds drift and decides to retrain -> cost = cost of retrain - number 4 (?)
 ## 7. Mentor Feedback
 
 Our questions:
@@ -64,4 +72,5 @@ Our questions:
 1. Problem statement: threshold for retraining? and do we retrain on new data only or on all data?
 2. Split: How do we decide the train/validation split fractions?
 4. Features: Any particular features we should focus on?
+6. Costs: how do we estimate them?
 
