@@ -42,9 +42,16 @@ The following initial three starter features were added. Each feature is compute
 
 ## 5. Evaluation Metric
 
-Your track's metric is in `src/metrics.py` and `pytest tests/test_metrics.py`
-passes. The all-legitimate baseline's metric and its accuracy on your
-validation set, side by side, and what the gap says.
+Our headline metric is recall at a 5% false positive rate. That is, the share of fraudulent applications flagged when the threshold is set such that (if possible) 5% of legitimate applications are also flagged. It is implemented in src/metrics.py (threshold_at_fpr and recall_at_fpr), and pitied tests/test_metrics.py passes, including the edge cases of tied scores and slices with no fraud.
+
+We scored the provided all-legitimate baseline, which gives every application a score of 0, on our validation set:
+
+Recall at 5% FPR:	0.000
+Accuracy: 0.991
+
+The baseline’s recall is exactly 0 because all scores are tied. Ties are flagged together or not at all, and flagging everything would mean a 100% FPR, so the threshold is set above every score and nothing is flagged.
+
+Because none of the fraudulent applications are flagged (as shown by recall = 0), the accuracy is equal to 1 - fraud rate. The accuracy is high because there is a very low fraud rate, so predicting "legitimate" every time is correct almost every time but provides no value as a metric for fraud detection. Thus, recall at a fixed FPR is the more useful metric because it measures how much fraud is flagged under a fixed cost to legitimate consumers.
 
 ## 6. Cost of Errors
 
