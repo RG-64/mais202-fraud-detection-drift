@@ -35,7 +35,13 @@ TRUTHS = ("legit", "fraud")
 # TODO D1.6: replace every None below with a number or "amount", and justify
 # each one in the report.
 COSTS = {
-    # (truth, decision): cost
+    ("legit", "keep"): 0 # Correct decision and no action
+    ("legit", "alert"): 500 # Cost of analysts (pay) to review
+    ("legit", "retrain"): 2000 # Cost of retrain
+    ("fraud", "keep"): 114000 # Cost of missed fraud
+    ("fraud", "alert"): 57500 # Cost of review + Cost of retrain + Frac of cost of missed fraud
+    ("fraud", "retrain"): 2000 # Cost of retrain - cost of missed fraud
+
 }
 
 
