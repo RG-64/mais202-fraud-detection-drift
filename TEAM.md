@@ -10,3 +10,4 @@ notebook walks through doing that from Colab.
 | | |
 | Abdullah Wassal | abdullah-wassal |
 | George Rayal | RG-64 |
+| George | RG-64 |
