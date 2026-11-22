@@ -5,7 +5,21 @@ with your metric and with accuracy, side by side, so that the gap is on the
 page before you train anything real (D1.5).
 """
 
+import csv
+import datetime
+
 import numpy as np
+
+import config
+
+
+def log_run(model, settings, split, results, notes="", author=""):
+    """Append one row per metric in results to experiments/log.csv."""
+    date = datetime.date.today().isoformat()
+    with open(config.EXPERIMENT_LOG, "a", newline="") as f:
+        writer = csv.writer(f)
+        for metric, value in results.items():
+            writer.writerow([date, author, model, settings, split, metric, round(float(value), 4), notes])
 
 
 def always_legitimate(n_rows: int) -> np.ndarray:
