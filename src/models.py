@@ -16,6 +16,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.tree import DecisionTreeClassifier
 
 import config
 from src import features, metrics
@@ -92,5 +93,32 @@ def train_logreg(train, valid, author=""):
     return model, {"train_recall_at_5fpr": train_results["recall_at_5fpr"], **valid_results}
 
 
-# TODO D2.2: your main model. Put training in a function so a teammate can
-# rerun it from a notebook, and log every run to experiments/log.csv.
+# D2.2: the main model.
+def train_tree(train, valid, max_depth=None, min_samples_leaf=20, notes="", author=""):
+    """Train a decision tree on train, score it on valid and log the run."""
+    X_train, y_train = features.build_features(train), train["fraud_bool"]
+    X_valid, y_valid = features.build_features(valid), valid["fraud_bool"]
+
+    # class_weight="balanced" handles the ~1% fraud rate. max_depth and min_samples_leaf
+    # limit how far the tree can grow, which is what keeps it from memorising train.
+    model = Pipeline([
+        ("prep", make_preprocessor(X_train)),
+        ("tree", DecisionTreeClassifier(max_depth=max_depth, min_samples_leaf=min_samples_leaf,
+                                        class_weight="balanced", random_state=config.SEED)),
+    ])
+    start = time.time()
+    model.fit(X_train, y_train)
+    seconds = time.time() - start
+
+    s_train = model.predict_proba(X_train)[:, 1]
+    s_valid = model.predict_proba(X_valid)[:, 1]
+    train_results = {"recall_at_5fpr": metrics.recall_at_fpr(y_train, s_train, 0.05)}
+    valid_results = {**operating_point(y_valid, s_valid), "roc_auc": roc_auc_score(y_valid, s_valid),
+                     "n_leaves": model["tree"].get_n_leaves(), "train_seconds": seconds}
+
+    settings = f"max_depth={max_depth}, min_samples_leaf={min_samples_leaf}, class_weight=balanced, seed={config.SEED}"
+    log_run("decision_tree", settings, "train=months 0-1", train_results, notes=notes, author=author)
+    log_run("decision_tree", settings, "valid=month 2", valid_results, notes=notes, author=author)
+    return model, {"train_recall_at_5fpr": train_results["recall_at_5fpr"], **valid_results}
+
+
