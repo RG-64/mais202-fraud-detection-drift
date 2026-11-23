@@ -1,1 +1,15 @@
 date,author,model,settings,split,metric,value,notes
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4837,
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.4933,
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8757,
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,train_seconds,12.8919,
+2026-11-23,George,always_legitimate,every score 0,valid=month 2,recall_at_5fpr,0.0,baseline comparison
+2026-11-23,George,always_legitimate,every score 0,valid=month 2,precision_at_op,0.0,baseline comparison
+2026-11-23,George,always_legitimate,every score 0,valid=month 2,recall_at_op,0.0,baseline comparison
+2026-11-23,George,always_legitimate,every score 0,valid=month 2,accuracy_at_op,0.9913,baseline comparison
+2026-11-23,George,always_legitimate,every score 0,valid=month 2,threshold,inf,baseline comparison
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.4933,baseline comparison
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0801,baseline comparison
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.4933,baseline comparison
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.946,baseline comparison
+2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,threshold,0.7965,baseline comparison

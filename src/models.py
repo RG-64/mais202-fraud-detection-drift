@@ -7,10 +7,20 @@ page before you train anything real (D1.5).
 
 import csv
 import datetime
+import time
 
 import numpy as np
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 import config
+from src import features, metrics
+
+CATEGORICAL_COLS = ["payment_type", "employment_status", "housing_status", "source", "device_os"]
 
 
 def log_run(model, settings, split, results, notes="", author=""):
@@ -33,9 +43,54 @@ def always_legitimate(n_rows: int) -> np.ndarray:
     return np.zeros(n_rows, dtype="float32")
 
 
-# TODO D2.1: a simple baseline model (logistic regression, a small tree, or
-# a rule), trained on your training split, scored on validation. Save it
-# small enough to commit under models/ if the demo will use it.
+def make_preprocessor(X):
+    """Median fill and scaling for numbers, one-hot for categories; fitted on train only."""
+    numeric_cols = [col for col in X.columns if col not in CATEGORICAL_COLS]
+    return ColumnTransformer([
+        ("num", Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]), numeric_cols),
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORICAL_COLS),
+    ])
+
+
+def operating_point(y, scores):
+    """Metrics at the threshold that gives 5% false positives on these rows."""
+    threshold = metrics.threshold_at_fpr(y, scores, 0.05)
+    flagged = (scores >= threshold).astype(int)
+    return {
+        "recall_at_5fpr": metrics.recall_at_fpr(y, scores, 0.05),
+        "precision_at_op": precision_score(y, flagged, zero_division=0),
+        "recall_at_op": recall_score(y, flagged),
+        "accuracy_at_op": accuracy_score(y, flagged),
+        "threshold": threshold,
+    }
+
+
+# D2.1: the baseline model.
+def train_logreg(train, valid, author=""):
+    """Train the logistic regression baseline on train, score it on valid and log the run."""
+    X_train, y_train = features.build_features(train), train["fraud_bool"]
+    X_valid, y_valid = features.build_features(valid), valid["fraud_bool"]
+
+    # class_weight="balanced" handles the ~1% fraud rate; C is left at sklearn's default (1.0).
+    model = Pipeline([
+        ("prep", make_preprocessor(X_train)),
+        ("lr", LogisticRegression(class_weight="balanced", max_iter=2000, random_state=config.SEED)),
+    ])
+    start = time.time()
+    model.fit(X_train, y_train)
+    seconds = time.time() - start
+
+    s_train = model.predict_proba(X_train)[:, 1]
+    s_valid = model.predict_proba(X_valid)[:, 1]
+    train_results = {"recall_at_5fpr": metrics.recall_at_fpr(y_train, s_train, 0.05)}
+    valid_results = {**operating_point(y_valid, s_valid), "roc_auc": roc_auc_score(y_valid, s_valid),
+                     "train_seconds": seconds}
+
+    settings = f"class_weight=balanced, seed={config.SEED}"
+    log_run("logreg", settings, "train=months 0-1", train_results, notes="baseline", author=author)
+    log_run("logreg", settings, "valid=month 2", valid_results, notes="baseline", author=author)
+    return model, {"train_recall_at_5fpr": train_results["recall_at_5fpr"], **valid_results}
+
 
 # TODO D2.2: your main model. Put training in a function so a teammate can
 # rerun it from a notebook, and log every run to experiments/log.csv.
