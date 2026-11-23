@@ -116,7 +116,8 @@ def train_tree(train, valid, max_depth=None, min_samples_leaf=20, max_leaf_nodes
     s_valid = model.predict_proba(X_valid)[:, 1]
     train_results = {"recall_at_5fpr": metrics.recall_at_fpr(y_train, s_train, 0.05)}
     valid_results = {**operating_point(y_valid, s_valid), "roc_auc": roc_auc_score(y_valid, s_valid),
-                     "n_leaves": model["tree"].get_n_leaves(), "train_seconds": seconds}
+                     "n_leaves": model["tree"].get_n_leaves(), "depth": model["tree"].get_depth(),
+                     "train_seconds": seconds}
 
     settings = (f"max_depth={max_depth}, min_samples_leaf={min_samples_leaf}, max_leaf_nodes={max_leaf_nodes}, "
                 f"class_weight=balanced, seed={config.SEED}")
