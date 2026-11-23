@@ -10,6 +10,7 @@ import datetime
 import time
 
 import numpy as np
+import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -94,7 +95,7 @@ def train_logreg(train, valid, author=""):
 
 
 # D2.2: the main model.
-def train_tree(train, valid, max_depth=None, min_samples_leaf=20, notes="", author=""):
+def train_tree(train, valid, max_depth=None, min_samples_leaf=20, max_leaf_nodes=None, notes="", author=""):
     """Train a decision tree on train, score it on valid and log the run."""
     X_train, y_train = features.build_features(train), train["fraud_bool"]
     X_valid, y_valid = features.build_features(valid), valid["fraud_bool"]
@@ -104,7 +105,8 @@ def train_tree(train, valid, max_depth=None, min_samples_leaf=20, notes="", auth
     model = Pipeline([
         ("prep", make_preprocessor(X_train)),
         ("tree", DecisionTreeClassifier(max_depth=max_depth, min_samples_leaf=min_samples_leaf,
-                                        class_weight="balanced", random_state=config.SEED)),
+                                        max_leaf_nodes=max_leaf_nodes, class_weight="balanced",
+                                        random_state=config.SEED)),
     ])
     start = time.time()
     model.fit(X_train, y_train)
@@ -116,9 +118,36 @@ def train_tree(train, valid, max_depth=None, min_samples_leaf=20, notes="", auth
     valid_results = {**operating_point(y_valid, s_valid), "roc_auc": roc_auc_score(y_valid, s_valid),
                      "n_leaves": model["tree"].get_n_leaves(), "train_seconds": seconds}
 
-    settings = f"max_depth={max_depth}, min_samples_leaf={min_samples_leaf}, class_weight=balanced, seed={config.SEED}"
+    settings = (f"max_depth={max_depth}, min_samples_leaf={min_samples_leaf}, max_leaf_nodes={max_leaf_nodes}, "
+                f"class_weight=balanced, seed={config.SEED}")
     log_run("decision_tree", settings, "train=months 0-1", train_results, notes=notes, author=author)
     log_run("decision_tree", settings, "valid=month 2", valid_results, notes=notes, author=author)
     return model, {"train_recall_at_5fpr": train_results["recall_at_5fpr"], **valid_results}
+
+
+def tune_tree(train, valid, leaf_sizes=(20, 50, 100, 200, 500), patience=3, notes="", author=""):
+    """Choose min_samples_leaf and max_leaf_nodes on valid, with early stopping; return the best tree."""
+    sweep, best_model, best_results = [], None, None
+    for min_samples_leaf in leaf_sizes:
+        # Early stopping: double the number of leaves until validation recall at 5% FPR
+        # hasn't gained more than 0.002 for `patience` steps in a row.
+        best_recall, no_gain = -1, 0
+        for max_leaf_nodes in [16, 32, 64, 128, 256, 512, 1024, 2048, 4096]:
+            model, res = train_tree(train, valid, None, min_samples_leaf, max_leaf_nodes, notes=notes, author=author)
+            run = {"min_samples_leaf": min_samples_leaf, "max_leaf_nodes": max_leaf_nodes, **res}
+            sweep.append(run)
+            print(f"min_samples_leaf={min_samples_leaf}, max_leaf_nodes={max_leaf_nodes}: "
+                  f"valid {res['recall_at_5fpr']:.3f} (train {res['train_recall_at_5fpr']:.3f}), "
+                  f"{res['n_leaves']} leaves, {res['train_seconds']:.1f} s")
+
+            if best_results is None or res["recall_at_5fpr"] > best_results["recall_at_5fpr"]:
+                best_model, best_results = model, run
+            if res["recall_at_5fpr"] > best_recall + 0.002:
+                best_recall, no_gain = res["recall_at_5fpr"], 0
+            else:
+                no_gain += 1
+            if no_gain == patience:
+                break
+    return best_model, best_results, pd.DataFrame(sweep)
 
 
