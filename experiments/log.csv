@@ -13,3 +13,989 @@ date,author,model,settings,split,metric,value,notes
 2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.4933,baseline comparison
 2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.946,baseline comparison
 2026-11-23,George,logreg,"class_weight=balanced, seed=42",valid=month 2,threshold,0.7965,baseline comparison
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4837,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.4933,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0801,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.4933,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.946,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,threshold,0.7965,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8757,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,train_seconds,14.0895,baseline
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,recall_at_5fpr,0.0,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,precision_at_op,0.0,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,recall_at_op,0.0,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,accuracy_at_op,0.9913,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,threshold,inf,baseline comparison
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.7754,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.4028,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3529,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0723,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.8521,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8162,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.4521,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3592,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0719,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9588,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.8007,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8067,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,14.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.1276,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3907,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3765,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0689,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3765,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9501,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8428,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.777,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.3759,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4474,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.062,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8532,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7207,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.3567,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.5912,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3306,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0571,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3306,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9464,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8924,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.6606,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,1024.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,25.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.7836,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.9374,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2613,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2613,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8339,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.6284,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,2048.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,31.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,12.0726,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.9809,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.2619,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3529,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0723,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.8521,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8162,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.8243,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3584,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0722,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.799,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8066,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,14.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.465,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3877,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0691,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9502,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8428,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.774,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.887,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3631,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0635,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3631,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9476,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7333,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,20.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.95,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6557,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3331,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0565,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3331,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8949,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.6926,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,1024.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,26.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.8143,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.7409,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2913,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0492,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2913,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9445,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8812,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.6935,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,1299.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,26.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,12.4792,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,6.5645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.6672,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3529,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0723,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.8521,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8162,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.968,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.354,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3798,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0637,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3798,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9458,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.7982,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8077,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,13.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.67,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3866,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0693,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9504,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8428,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7743,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.9534,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3823,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0634,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3823,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9452,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.848,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7359,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,20.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.9401,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6042,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0531,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9451,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7367,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,851.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,21.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.9745,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6042,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0531,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9451,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7367,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,851.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,21.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,12.5061,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6042,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0531,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9451,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7367,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,n_leaves,851.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,depth,21.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,train_seconds,13.4921,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.802,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.8924,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3551,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.318,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0724,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.318,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9584,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.814,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8197,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.7457,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3814,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0698,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9541,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.814,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8056,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,13.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.0862,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4073,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.404,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0669,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.404,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8267,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7818,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.3221,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.5019,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3831,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0639,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3831,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8487,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7638,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.2798,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.513,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0627,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9452,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8332,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7729,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,551.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.0936,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.513,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0627,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9452,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8332,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7729,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,551.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.7128,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.8433,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.0668,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3495,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3472,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0654,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3472,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9509,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.7822,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8205,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.1865,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3792,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3915,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0672,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3915,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9472,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.8265,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8127,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,13.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.4021,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4426,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.065,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9479,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8276,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8008,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.4667,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4392,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0626,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9463,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8261,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8025,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,281.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.6216,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4392,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0626,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9463,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8261,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8025,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,281.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.6305,leaf sweep
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,recall_at_5fpr,0.4693,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,recall_at_valid_threshold,0.472,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,fpr_at_valid_threshold,0.0508,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,roc_auc,0.8636,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,fraud_rate,0.0113,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,recall_at_5fpr,0.3967,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,recall_at_valid_threshold,0.426,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,fpr_at_valid_threshold,0.0569,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,roc_auc,0.8933,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,fraud_rate,0.0113,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,recall_at_5fpr,0.5042,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,recall_at_valid_threshold,0.5017,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,fpr_at_valid_threshold,0.0499,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,roc_auc,0.8767,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,fraud_rate,0.0094,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,recall_at_5fpr,0.4207,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,recall_at_valid_threshold,0.4599,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,fpr_at_valid_threshold,0.0545,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,roc_auc,0.8984,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,fraud_rate,0.0094,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,recall_at_5fpr,0.4933,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,recall_at_valid_threshold,0.4933,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,fpr_at_valid_threshold,0.05,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,roc_auc,0.8757,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,fraud_rate,0.0087,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,recall_at_5fpr,0.404,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,recall_at_valid_threshold,0.404,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,fpr_at_valid_threshold,0.0497,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,roc_auc,0.7818,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,fraud_rate,0.0087,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,recall_at_5fpr,0.5409,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,recall_at_valid_threshold,0.6595,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,fpr_at_valid_threshold,0.0827,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,roc_auc,0.9029,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,fraud_rate,0.0092,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,recall_at_5fpr,0.357,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,recall_at_valid_threshold,0.5345,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,fpr_at_valid_threshold,0.0833,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,roc_auc,0.8259,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,fraud_rate,0.0092,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,recall_at_5fpr,0.5317,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,recall_at_valid_threshold,0.6653,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,fpr_at_valid_threshold,0.0916,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,roc_auc,0.8989,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,fraud_rate,0.0114,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,recall_at_5fpr,0.3643,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,recall_at_valid_threshold,0.5503,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,fpr_at_valid_threshold,0.089,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,roc_auc,0.825,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,fraud_rate,0.0114,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,recall_at_5fpr,0.5152,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,recall_at_valid_threshold,0.5436,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,fpr_at_valid_threshold,0.0589,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,roc_auc,0.8823,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,fraud_rate,0.0118,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,recall_at_5fpr,0.4118,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,recall_at_valid_threshold,0.455,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,fpr_at_valid_threshold,0.0633,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,roc_auc,0.7964,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,fraud_rate,0.0118,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,recall_at_5fpr,0.4986,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,recall_at_valid_threshold,0.5731,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,fpr_at_valid_threshold,0.0727,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,roc_auc,0.8804,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,fraud_rate,0.0134,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,recall_at_5fpr,0.3876,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,recall_at_valid_threshold,0.4524,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,fpr_at_valid_threshold,0.0703,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,roc_auc,0.798,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,fraud_rate,0.0134,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,recall_at_5fpr,0.5231,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,recall_at_valid_threshold,0.5511,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,fpr_at_valid_threshold,0.0567,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,roc_auc,0.886,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,fraud_rate,0.0147,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,recall_at_5fpr,0.4013,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,recall_at_valid_threshold,0.4706,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,fpr_at_valid_threshold,0.0649,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,roc_auc,0.8058,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,fraud_rate,0.0147,"monthly drift, no retraining"
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4837,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.4933,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0801,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.4933,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.946,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,threshold,0.7965,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8757,baseline
+2026-11-24,George,logreg,"class_weight=balanced, seed=42",valid=month 2,train_seconds,17.1017,baseline
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,recall_at_5fpr,0.0,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,precision_at_op,0.0,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,recall_at_op,0.0,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,accuracy_at_op,0.9913,baseline comparison
+2026-11-24,George,always_legitimate,every score 0,valid=month 2,threshold,inf,baseline comparison
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,6.4438,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.9309,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3529,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0723,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.8521,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8162,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,6.7973,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3592,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0719,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9588,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.8007,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8067,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,14.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.7979,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3907,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3765,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0689,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3765,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9501,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8428,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.777,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.1422,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4474,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.062,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8532,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7207,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.4112,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.5912,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3306,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0571,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3306,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9464,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8924,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.6606,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,1024.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,25.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.781,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.9362,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2538,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0439,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2538,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9452,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8339,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.6254,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,2048.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,31.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=20, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.456,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.3136,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.2947,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3529,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0723,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.8521,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8162,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.4651,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3584,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0722,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.799,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8066,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,14.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.6424,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3877,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0691,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9502,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8428,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.774,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.3056,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3631,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0635,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3631,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9476,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7333,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,20.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.2204,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6557,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3331,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0565,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3331,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8949,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.692,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,1024.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,26.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.938,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.7424,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2922,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0493,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2922,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9445,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8812,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.6934,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,1297.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,26.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=50, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.4002,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,7.71,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,6.7478,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3529,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0723,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3114,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.959,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.8521,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8162,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.2535,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.354,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3798,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0637,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3798,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9458,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.7982,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8077,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,13.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.7198,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3866,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0693,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3756,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9504,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8428,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7743,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.3366,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3823,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0634,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3823,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9452,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.848,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7359,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,20.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.5836,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6042,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0528,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9448,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7361,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,851.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,21.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.6055,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6042,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0528,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9448,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7361,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,851.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,21.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.523,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.6042,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0528,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3139,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9448,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,threshold,0.8589,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7361,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,n_leaves,851.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,depth,21.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=100, max_leaf_nodes=4096, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.0885,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,6.3372,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.1259,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3551,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.318,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0724,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.318,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9584,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.814,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8197,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.8357,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3814,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0698,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3447,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9541,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.814,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8056,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,13.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.2109,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4073,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.404,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0669,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.404,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8267,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7818,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.7993,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.5019,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3831,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0639,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3831,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9455,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8487,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7638,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,512.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.5704,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.5093,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9454,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8332,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7729,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,548.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.7427,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.5093,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3773,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9454,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,threshold,0.8332,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.7729,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,n_leaves,548.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,depth,19.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=200, max_leaf_nodes=2048, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.4239,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2954,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0677,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3013,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9576,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,threshold,0.8629,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8083,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,n_leaves,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,depth,6.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=16, class_weight=balanced, seed=42",valid=month 2,train_seconds,6.6263,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.2739,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0778,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.2821,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9645,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,threshold,0.8801,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8135,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,n_leaves,32.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,depth,9.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=32, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.4296,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3495,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3472,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0654,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3472,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9509,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,threshold,0.7822,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8205,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,n_leaves,64.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,depth,10.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=64, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.0136,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.3792,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3915,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0672,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3915,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9472,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,threshold,0.8265,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8127,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,n_leaves,128.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,depth,13.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=128, class_weight=balanced, seed=42",valid=month 2,train_seconds,8.361,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4426,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.065,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3706,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9479,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,threshold,0.8276,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8008,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,n_leaves,256.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=256, class_weight=balanced, seed=42",valid=month 2,train_seconds,9.2593,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4392,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0626,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9463,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,threshold,0.8261,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8025,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,n_leaves,283.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=512, class_weight=balanced, seed=42",valid=month 2,train_seconds,11.1169,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4392,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0626,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.3681,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.9463,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,threshold,0.8261,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8025,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,n_leaves,283.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,depth,16.0,leaf sweep
+2026-11-24,George,decision_tree,"max_depth=None, min_samples_leaf=500, max_leaf_nodes=1024, class_weight=balanced, seed=42",valid=month 2,train_seconds,10.8612,leaf sweep
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,recall_at_5fpr,0.4693,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,recall_at_valid_threshold,0.472,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,fpr_at_valid_threshold,0.0508,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,roc_auc,0.8636,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 0,fraud_rate,0.0113,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,recall_at_5fpr,0.3967,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,recall_at_valid_threshold,0.426,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,fpr_at_valid_threshold,0.0569,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,roc_auc,0.8933,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 0,fraud_rate,0.0113,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,recall_at_5fpr,0.5042,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,recall_at_valid_threshold,0.5017,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,fpr_at_valid_threshold,0.0499,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,roc_auc,0.8767,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 1,fraud_rate,0.0094,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,recall_at_5fpr,0.4207,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,recall_at_valid_threshold,0.4599,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,fpr_at_valid_threshold,0.0545,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,roc_auc,0.8984,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 1,fraud_rate,0.0094,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,recall_at_5fpr,0.4933,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,recall_at_valid_threshold,0.4933,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,fpr_at_valid_threshold,0.05,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,roc_auc,0.8757,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 2,fraud_rate,0.0087,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,recall_at_5fpr,0.404,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,recall_at_valid_threshold,0.404,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,fpr_at_valid_threshold,0.0497,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,roc_auc,0.7818,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 2,fraud_rate,0.0087,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,recall_at_5fpr,0.5409,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,recall_at_valid_threshold,0.6595,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,fpr_at_valid_threshold,0.0827,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,roc_auc,0.9029,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 3,fraud_rate,0.0092,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,recall_at_5fpr,0.357,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,recall_at_valid_threshold,0.5345,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,fpr_at_valid_threshold,0.0833,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,roc_auc,0.8259,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 3,fraud_rate,0.0092,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,recall_at_5fpr,0.5317,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,recall_at_valid_threshold,0.6653,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,fpr_at_valid_threshold,0.0916,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,roc_auc,0.8989,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 4,fraud_rate,0.0114,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,recall_at_5fpr,0.3643,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,recall_at_valid_threshold,0.5503,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,fpr_at_valid_threshold,0.089,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,roc_auc,0.825,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 4,fraud_rate,0.0114,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,recall_at_5fpr,0.5152,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,recall_at_valid_threshold,0.5436,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,fpr_at_valid_threshold,0.0589,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,roc_auc,0.8823,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 5,fraud_rate,0.0118,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,recall_at_5fpr,0.4118,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,recall_at_valid_threshold,0.455,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,fpr_at_valid_threshold,0.0633,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,roc_auc,0.7964,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 5,fraud_rate,0.0118,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,recall_at_5fpr,0.4986,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,recall_at_valid_threshold,0.5731,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,fpr_at_valid_threshold,0.0727,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,roc_auc,0.8804,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 6,fraud_rate,0.0134,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,recall_at_5fpr,0.3876,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,recall_at_valid_threshold,0.4524,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,fpr_at_valid_threshold,0.0703,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,roc_auc,0.798,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 6,fraud_rate,0.0134,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,recall_at_5fpr,0.5231,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,recall_at_valid_threshold,0.5511,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,fpr_at_valid_threshold,0.0567,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,roc_auc,0.886,"monthly drift, no retraining"
+2026-11-24,George,logreg,"frozen, trained on months 0-1",month 7,fraud_rate,0.0147,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,recall_at_5fpr,0.4013,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,recall_at_valid_threshold,0.4706,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,fpr_at_valid_threshold,0.0649,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,roc_auc,0.8058,"monthly drift, no retraining"
+2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,fraud_rate,0.0147,"monthly drift, no retraining"
