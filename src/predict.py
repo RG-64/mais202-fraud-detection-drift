@@ -27,11 +27,14 @@ Input, by track:
 
 from __future__ import annotations
 
+import json
+
+import joblib
 import numpy as np
 import pandas as pd
 
 import config
-from src import data
+from src import data, features
 from src.decision import DECISIONS
 
 REQUIRED_KEYS = ("score", "decision", "reasons")
@@ -104,13 +107,19 @@ def validate_output(track: int, out) -> dict:
 
 
 def load_model():
-    """Load whatever predict() needs: weights from models/, thresholds from
-    models/thresholds.json, any lookup tables. Called once, cached in _MODEL.
-
-    TODO D2.6: implement. Keep it small enough to commit (see models/README.md),
-    or download it from Drive here.
-    """
-    raise NotImplementedError("TODO D2.6: implement load_model() in src/predict.py")
+    """Load whatever predict() needs: the trained tree from models/,
+    the threshold and alert levels from models/thresholds.json, and the
+    applications of each month (Base.csv must already be in data/baf/)."""
+    with open(config.MODELS_DIR / "thresholds.json") as f:
+        thresholds = json.load(f)
+    if data._find_local(data._dataset_dir(None, "baf"), "Base.csv") is None:
+        raise FileNotFoundError("Base.csv isn't in data/baf/")
+    pool, deployment = data.load_track10()
+    return {
+        "decision_tree": joblib.load(config.MODELS_DIR / "decision_tree.joblib"),
+        "thresholds": thresholds,
+        "months": {**{m: pool[pool["month"] == m] for m in (0, 1, 2)}, **deployment},
+    }
 
 
 _MODEL = None
@@ -119,6 +128,10 @@ _MODEL = None
 def predict(x, model=None) -> dict:
     """Score one input and turn the score into a decision. See the module
     docstring for the contract.
+
+    Track 10: x is a month. The score is the share of that month's applications
+    the tree flags at the threshold chosen on month 2, where it flagged 5%.
+    A higher share means the data has drifted.
 
     model: pass an object to use instead of load_model(). Handy for tests.
     """
@@ -130,12 +143,17 @@ def predict(x, model=None) -> dict:
         if _MODEL is None:
             _MODEL = load_model()
         model = _MODEL
+    t = model["thresholds"]
 
-    if track == 6:
-        host = data.extract_hostname(x)  # the model sees this, not the URL; return it as "host"
+    rows = model["months"][x]
+    scores = model["decision_tree"].predict_proba(features.build_features(rows))[:, 1]
+    flagged = float((scores >= t["threshold"]).mean())
 
-    # TODO D2.6: build the features for x (src/features.py), score them with
-    # model, turn the score into a decision with your thresholds
-    # (src/decision.py), fill in reasons, and return the dict. Run it through
-    # validate_output(track, out) before returning.
-    raise NotImplementedError("TODO D2.6: implement predict() in src/predict.py")
+    if flagged >= t["retrain"]:
+        decision = "retrain"
+    elif flagged >= t["alert"]:
+        decision = "alert"
+    else:
+        decision = "keep"
+    reasons = [f"{flagged:.1%} of applications flagged (5% on month 2; alert at {t['alert']:.1%}, retrain at {t['retrain']:.1%})"]
+    return validate_output(track, {"score": flagged, "decision": decision, "reasons": reasons})
