@@ -1,16 +1,24 @@
 # models/
 
-Saved weights and thresholds that the demo needs, and nothing bigger than a
-few MB. `.gitignore` blocks weight files everywhere except in this folder,
-and here it allows `.json`, `.npy` and `.pt` only, so a checkpoint saved in
-the wrong place can't be pushed by accident. GitHub refuses files over
-100 MB, so keep what goes here small.
+The saved models and thresholds that `predict()` and the demo use. Keep
+everything here small: GitHub refuses files over 100 MB.
 
-If your model is small, save it here (`numpy.save` for arrays,
-`torch.save(model.state_dict(), "models/weights.pt")` for a PyTorch model)
-and load it in `src/predict.py`. If it's large, keep it in Google Drive and
-have `load_model()` download it once; the demo can take a few seconds to
-start.
+| File | What it is |
+|---|---|
+| `logreg.joblib` | the logistic regression baseline (D2.1), from `train_logreg()` in `src/models.py` |
+| `decision_tree.joblib` | the main model (D2.2), the best tree from `tune_tree()`: `min_samples_leaf=200`, `max_leaf_nodes=256` |
+| `thresholds.json` | the tree's 5% FPR threshold on month 2, and the alert and retrain levels `predict()` uses |
 
-Thresholds and the cost table go here too, as `thresholds.json`, once D3.1
-is done.
+Both models are sklearn pipelines (preprocessing and model together), trained
+on months 0 and 1 and saved with `joblib.dump` in the "Save the models (D2.6)"
+cells of `notebooks/starter_track10_George_stale_model.ipynb`. To update them,
+rerun those cells and push.
+
+`predict(month)` loads the tree and `thresholds.json` once, scores that month's
+applications and returns the share above the threshold (5% on month 2):
+keep below `alert`, alert from `alert`, retrain from `retrain`. The levels are
+placeholders until D3.1 sets them from the cost table.
+
+They were saved with scikit-learn 1.9.1. A joblib file only loads reliably with
+a similar scikit-learn version, so if `joblib.load` fails, check the version
+first.
