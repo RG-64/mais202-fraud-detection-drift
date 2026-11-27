@@ -72,6 +72,8 @@ def choose_thresholds(y_true, scores, amounts=None):
     Returns a dict like {"block": 0.91} or {"verify": 0.4, "decline": 0.8},
     which predict() reads to turn a score into a decision.
 
+
+    
     TODO D3.1: implement. Sweep candidate thresholds, compute total cost at
     each with COSTS (and the amounts, where a cost is "amount"), keep the
     cheapest. Save the result to models/thresholds.json.
