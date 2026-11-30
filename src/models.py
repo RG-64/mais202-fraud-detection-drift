@@ -9,6 +9,7 @@ import csv
 import datetime
 import time
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -23,6 +24,45 @@ import config
 from src import features, metrics
 
 CATEGORICAL_COLS = ["payment_type", "employment_status", "housing_status", "source", "device_os"]
+
+
+# The saved models in models/, by file name (without .joblib), and how the demo names them.
+MODEL_LABELS = {
+    "logreg": "logistic regression",
+    "logreg_splines": "logistic regression + splines",
+    "decision_tree": "decision tree",
+    "xgboost": "XGBoost",
+}
+
+
+def load_saved(name: str):
+    """Load models/<name>.joblib and make it usable with this machine's scipy.
+
+    Models are saved on Colab. A SplineTransformer pickled with an older scipy
+    keeps its B-splines in fields the newer scipy no longer reads, so scoring
+    fails with "'BSpline' object has no attribute '_asarray'". Rebuilding each
+    spline from its own knots and coefficients fixes that without changing it.
+    """
+    model = joblib.load(config.MODELS_DIR / f"{name}.joblib")
+    _rebuild_splines(model)
+    return model
+
+
+def _rebuild_splines(est):
+    from scipy.interpolate import BSpline
+    from sklearn.preprocessing import SplineTransformer
+
+    if isinstance(est, SplineTransformer) and hasattr(est, "bsplines_"):
+        est.bsplines_ = [
+            b if hasattr(b, "_asarray") or "t" not in vars(b) else
+            BSpline.construct_fast(vars(b)["t"], vars(b)["c"], vars(b)["k"],
+                                   vars(b).get("extrapolate", True), vars(b).get("axis", 0))
+            for b in est.bsplines_
+        ]
+    for _, sub in getattr(est, "steps", []) or []:
+        _rebuild_splines(sub)
+    for item in getattr(est, "transformers_", []) or []:
+        _rebuild_splines(item[1])
 
 
 def log_run(model, settings, split, results, notes="", author=""):

@@ -10,7 +10,10 @@ decision (keep, alert or retrain) and the reasons. When predict() says retrain, 
 retrains the model the way section 17 of the notebook does: same settings, fitted on months
 0 to m-1 (labels arrive a month late), and month m becomes the new reference. Month m has no
 labels yet, so the new cutoff is the one that flags the same share of month m as validation did. Later months are scored with the new model, still through
-predict(). When the slideshow ends, the slider moves through the months. Under the
+predict(). When the slideshow ends, the slider moves through the months. The model picker
+replays the slideshow with any model saved in models/ (the default one uses thresholds.json,
+the others are calibrated the same way when picked), and "Compare models" runs every saved
+model through the same monitor side by side. Under the
 decision, a chart compares legitimate and fraudulent applications on any column, in one
 month or two.
 
@@ -29,7 +32,6 @@ import json
 import time
 
 import gradio as gr
-import joblib
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -37,7 +39,8 @@ from plotly.subplots import make_subplots
 from sklearn.base import clone
 
 import config
-from src import data, features, monitor
+from src import data, decision, features, metrics, monitor
+from src import models as model_zoo
 from src import predict as predict_module
 from src.predict import load_model, predict
 
@@ -46,8 +49,10 @@ if config.require_track() != 10:
 
 MONTHS = list(range(8))
 FIRST_DEPLOYMENT_MONTH = 3
-CACHE_VERSION = "3"   # bump when the simulation below changes, so old caches are ignored
+CACHE_VERSION = "4"   # bump when the simulation below changes, so old caches are ignored
 MODEL_FILE = getattr(predict_module, "MODEL_FILE", "decision_tree.joblib")
+DEFAULT_MODEL = MODEL_FILE.removesuffix(".joblib")
+AVAILABLE = [DEFAULT_MODEL] + sorted(p.stem for p in config.MODELS_DIR.glob("*.joblib") if p.stem != DEFAULT_MODEL)
 
 # Dark theme. Series colours are the dark steps of the dataviz reference palette; status colours
 # are its fixed status steps, always shown next to the word they stand for.
@@ -59,6 +64,8 @@ STYLE = {"keep": ("#0ca30c", "#7ee07e", "rgba(12, 163, 12, 0.16)"),
          "alert": ("#fab219", "#fdd27a", "rgba(250, 178, 25, 0.16)"),
          "retrain": ("#d03b3b", "#ff9d9d", "rgba(208, 59, 59, 0.20)")}
 NEUTRAL = ("#71717a", "#d4d4d8", "rgba(113, 113, 122, 0.2)")
+# One colour per model in the comparison: the reference palette's dark categorical slots, in order.
+SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"]
 MEANING = {"keep": "The model's scores and alarm volume look the way they did on the reference month.",
            "alert": "The scores or the alarm volume have moved. Worth a look before it gets worse.",
            "retrain": "The scores or the alarm volume have moved too far. Retrain the model on recent months."}
@@ -68,17 +75,12 @@ def month_role(m: int) -> str:
     return {0: "train", 1: "train", 2: "validation"}.get(m, "deployment")
 
 
-def model_name(pipeline) -> str:
-    last = pipeline.steps[-1][1] if hasattr(pipeline, "steps") else pipeline
-    names = {"LogisticRegression": "logistic regression", "DecisionTreeClassifier": "decision tree",
-             "RandomForestClassifier": "random forest", "HistGradientBoostingClassifier": "gradient-boosted model"}
-    return names.get(type(last).__name__, type(last).__name__)
+def label(name: str) -> str:
+    return model_zoo.MODEL_LABELS.get(name, name.replace("_", " "))
 
 
-try:
-    MODEL_NAME = model_name(joblib.load(config.MODELS_DIR / MODEL_FILE))
-except Exception:   # the page still opens; the slideshow reports the actual problem
-    MODEL_NAME = "model"
+def color(name: str) -> str:
+    return SERIES[AVAILABLE.index(name) % len(SERIES)]
 
 
 # ---------------------------------------------------------------------------
@@ -86,24 +88,37 @@ except Exception:   # the page still opens; the slideshow reports the actual pro
 # ---------------------------------------------------------------------------
 
 @functools.lru_cache(maxsize=1)
-def base_model() -> dict:
-    """What predict() loads: the saved model, models/thresholds.json and the applications of every month."""
+def _default_state() -> dict:
+    """What predict() loads: the default model, models/thresholds.json and the applications of every month."""
     return load_model()
+
+
+@functools.lru_cache(maxsize=None)
+def base_model(name: str = DEFAULT_MODEL) -> dict:
+    """predict()'s state for one saved model. The default model keeps thresholds.json; any other
+    is calibrated the way the notebook does it (decision.calibrate), so all are judged alike."""
+    state = _default_state()
+    if name == DEFAULT_MODEL:
+        return state
+    model = model_zoo.load_saved(name)
+    shared = {k: v for k, v in state.items() if k not in ("reference_scores", "threshold")}
+    return {**shared, "model": model, "decision_tree": model,
+            "thresholds": decision.calibrate(model, state["months"])}
 
 
 def fitted_model(state: dict):
     return state.get("model") if state.get("model") is not None else state["decision_tree"]
 
 
-def levels() -> dict:
+def levels(name: str = DEFAULT_MODEL) -> dict:
     """The alert and retrain levels on the PSI, when thresholds.json has them (None means never)."""
-    t = base_model()["thresholds"]
+    t = base_model(name)["thresholds"]
     return {k: float(t[k]) for k in ("alert", "retrain") if isinstance(t.get(k), (int, float))}
 
 
-def flag_levels() -> dict:
+def flag_levels(name: str = DEFAULT_MODEL) -> dict:
     """The alert and retrain levels on the flag rate, and the validation flag rate."""
-    t = base_model()["thresholds"]
+    t = base_model(name)["thresholds"]
     return {k: t.get(k) for k in ("flag_alert", "flag_retrain", "base_flag_rate")}
 
 
@@ -122,27 +137,34 @@ def retrain(state: dict, month: int):
     return new_state, {"rows": len(fit_rows), "seconds": round(time.time() - start, 1), "threshold": threshold}
 
 
-def _cache_path():
+def _cache_path(name: str):
     """The cache is only reused for the same model, levels, monitor code and data file."""
-    h = hashlib.sha256(f"{CACHE_VERSION}|{MODEL_FILE}".encode())
-    for path in (config.MODELS_DIR / "thresholds.json", config.MODELS_DIR / MODEL_FILE,
+    h = hashlib.sha256(f"{CACHE_VERSION}|{name}|{DEFAULT_MODEL}".encode())
+    for path in (config.MODELS_DIR / "thresholds.json", config.MODELS_DIR / f"{name}.joblib",
                  config.ROOT / "src" / "predict.py", config.ROOT / "src" / "monitor.py",
-                 config.ROOT / "src" / "features.py"):
+                 config.ROOT / "src" / "features.py", config.ROOT / "src" / "decision.py",
+                 config.ROOT / "src" / "models.py"):
         h.update(path.read_bytes())
     base_csv = data._find_local(data._dataset_dir(None, "baf"), "Base.csv")
     if base_csv is not None:
         h.update(f"{base_csv.resolve()}|{base_csv.stat().st_size}|{base_csv.stat().st_mtime_ns}".encode())
-    return config.ROOT / "data" / f"demo_timeline_{h.hexdigest()[:12]}.json"
+    return config.ROOT / "data" / f"demo_timeline_{name}_{h.hexdigest()[:12]}.json"
 
 
-@functools.lru_cache(maxsize=1)
-def simulate() -> list[dict]:
+def recall_at_5(model, rows) -> float:
+    """Share of the month's fraud caught at a 5% false-alarm rate. Needs the labels, so it is
+    hindsight: shown to compare models, never used by the monitor."""
+    return float(metrics.recall_at_fpr(rows["fraud_bool"], monitor.score(model, rows), 0.05))
+
+
+@functools.lru_cache(maxsize=None)
+def simulate(name: str = DEFAULT_MODEL) -> list[dict]:
     """One record per month: what predict() said, and the retrain that followed, if any."""
-    cache = _cache_path()
+    cache = _cache_path(name)
     if cache.exists():
         return json.loads(cache.read_text())
 
-    base = base_model()
+    base = base_model(name)
     state, version, timeline = base, 0, []
     threshold = float(base["thresholds"]["threshold"])
     reference_month, trained_on = 2, "months 0-1"
@@ -153,7 +175,10 @@ def simulate() -> list[dict]:
                "decision": out["decision"], "reasons": out["reasons"],
                "frozen_score": float(frozen["score"]), "frozen_decision": frozen["decision"],
                "threshold": threshold, "reference_month": reference_month, "trained_on": trained_on,
-               "model_version": version, "retrain": None}
+               "model_version": version, "retrain": None,
+               "recall": recall_at_5(fitted_model(state), state["months"][m]),
+               "frozen_recall": None}
+        rec["frozen_recall"] = rec["recall"] if version == 0 else recall_at_5(fitted_model(base), base["months"][m])
         if out["decision"] == "retrain" and m >= FIRST_DEPLOYMENT_MONTH:
             new_state, info = retrain(state, m)
             version += 1
@@ -200,8 +225,8 @@ def dark_layout(fig, height, **kwargs):
         **kwargs)
 
 
-def timeline_figure(timeline, upto: int, phase: str):
-    lv = levels()
+def timeline_figure(timeline, upto: int, phase: str, name: str = DEFAULT_MODEL):
+    lv = levels(name)
     ymax = max([r["score"] for r in timeline] + [r["frozen_score"] for r in timeline]
                + list(lv.values()) + [0.02]) * 1.25
     shown = [r for r in timeline if r["month"] <= upto]
@@ -277,9 +302,9 @@ def timeline_figure(timeline, upto: int, phase: str):
     return fig
 
 
-def rules_html(timeline, upto: int, phase: str) -> str:
-    lv, rec = levels(), timeline[upto]
-    fl = flag_levels()
+def rules_html(timeline, upto: int, phase: str, name: str = DEFAULT_MODEL) -> str:
+    lv, rec = levels(name), timeline[upto]
+    fl = flag_levels(name)
     fmt = lambda v, f: "never" if v is None else format(v, f)
     ranges = {"keep": "both signals below their alert levels",
               "alert": f"flag rate ≥ {fmt(fl['flag_alert'], '.1%')} or PSI ≥ {fmt(lv.get('alert'), '.3f')}",
@@ -308,7 +333,7 @@ def rules_html(timeline, upto: int, phase: str) -> str:
   </div>
   <div class="card">
     <div class="card-title">Model</div>
-    <div class="model-line"><b>{MODEL_NAME}</b>, trained on {trained_on}</div>
+    <div class="model-line"><b>{label(name)}</b>, trained on {trained_on}</div>
     <div class="model-line">reference month: <b>{reference}</b></div>
     <div class="model-line">threshold: <span class="mid">{threshold:.3f}</span></div>
     <div class="muted small">flags {fmt(fl['base_flag_rate'], '.1%')} of the reference month's applications</div>
@@ -318,7 +343,7 @@ def rules_html(timeline, upto: int, phase: str) -> str:
 </div>"""
 
 
-def state_html(timeline, upto: int, phase: str) -> str:
+def state_html(timeline, upto: int, phase: str, name: str = DEFAULT_MODEL) -> str:
     rec = timeline[upto]
     d, m = rec["decision"], rec["month"]
     _, ink, background = STYLE.get(d, NEUTRAL)
@@ -327,7 +352,7 @@ def state_html(timeline, upto: int, phase: str) -> str:
     if rec["retrain"] and phase in ("retraining", "retrained"):
         rt = rec["retrain"]
         if phase == "retraining":
-            event = (f'<div class="event"><b>Retraining</b> the {MODEL_NAME} on {rt["trained_on"]} '
+            event = (f'<div class="event"><b>Retraining</b> the {label(name)} on {rt["trained_on"]} '
                      f'({rt["rows"]:,} applications). Month {m} will become the reference…</div>')
         else:
             event = (f'<div class="event"><b>Retrained</b> on {rt["trained_on"]} ({rt["rows"]:,} applications). '
@@ -444,20 +469,20 @@ def distribution_outputs(col, month, compare):
 # The page
 # ---------------------------------------------------------------------------
 
-def render(timeline, upto, phase, compare, col):
+def render(timeline, upto, phase, compare, col, name=DEFAULT_MODEL):
     fig, note = distribution_outputs(col, str(upto), compare)
-    return (timeline_figure(timeline, upto, phase), rules_html(timeline, upto, phase),
-            state_html(timeline, upto, phase), fig, note)
+    return (timeline_figure(timeline, upto, phase, name), rules_html(timeline, upto, phase, name),
+            state_html(timeline, upto, phase, name), fig, note)
 
 
-def play(col, compare):
+def play(col, compare, name=DEFAULT_MODEL):
     """The slideshow. Yields one page state per step; the slider unlocks at the end."""
     locked = gr.Slider(interactive=False)
-    yield (None, "", message_html("Loading", "Reading the applications and scoring the months. "
-                                  "The first run can take a few minutes; later runs use a cache."),
+    yield (None, "", message_html("Loading", f"Scoring the months with the {html.escape(label(name))}. "
+                                  "The first run of a model can take a few minutes; later runs use a cache."),
            None, "", locked, gr.Dropdown())
     try:
-        timeline = simulate()
+        timeline = simulate(name)
     except Exception as e:
         hint = ("Base.csv isn't in data/baf/. Run <code>python -c \"from src import data; data.load_track10()\"</code> "
                 "once to download it." if isinstance(e, FileNotFoundError) else "")
@@ -465,16 +490,101 @@ def play(col, compare):
                None, "", locked, gr.Dropdown())
         return
     for m, phase in frames(timeline):
-        yield (*render(timeline, m, phase, compare, col), gr.Slider(value=m, interactive=False), gr.Dropdown(value=str(m)))
+        yield (*render(timeline, m, phase, compare, col, name), gr.Slider(value=m, interactive=False),
+               gr.Dropdown(value=str(m)))
         time.sleep(PAUSE[phase])
-    yield (*render(timeline, MONTHS[-1], final_phase(timeline[-1]), compare, col),
+    yield (*render(timeline, MONTHS[-1], final_phase(timeline[-1]), compare, col, name),
            gr.Slider(value=MONTHS[-1], interactive=True), gr.Dropdown(value=str(MONTHS[-1])))
 
 
-def go_to(m, col, compare):
-    timeline = simulate()
+def go_to(m, col, compare, name=DEFAULT_MODEL):
+    timeline = simulate(name)
     m = int(m)
-    return (*render(timeline, m, final_phase(timeline[m]), compare, col), gr.Dropdown(value=str(m)))
+    return (*render(timeline, m, final_phase(timeline[m]), compare, col, name), gr.Dropdown(value=str(m)))
+
+
+# ---------------------------------------------------------------------------
+# Comparing the saved models
+# ---------------------------------------------------------------------------
+
+def comparison_figure(timelines: dict):
+    """Two panels on their own axes: fraud caught (hindsight) and the flag rate the monitor watches."""
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.09, subplot_titles=(
+        "Fraud caught at 5% false alarms (recall, with hindsight labels)",
+        "Flag rate at the model's cutoff (no labels: what the monitor sees)"))
+    shown = [m for m in MONTHS if m >= 2]
+    for name, tl in timelines.items():
+        recs = [r for r in tl if r["month"] in shown]
+        common = dict(name=label(name), legendgroup=name, mode="lines+markers", cliponaxis=False,
+                      line=dict(color=color(name), width=2),
+                      marker=dict(color=color(name), size=8, line=dict(color="#18181b", width=2)))
+        fig.add_scatter(x=shown, y=[r["recall"] for r in recs], row=1, col=1, **common,
+                        customdata=[[r["decision"]] for r in recs],
+                        hovertemplate=f"{label(name)}<br>month %{{x}}: recall %{{y:.1%}} · %{{customdata[0]}}<extra></extra>")
+        fig.add_scatter(x=shown, y=[r["flag_rate"] for r in recs], row=1, col=2, showlegend=False, **common,
+                        customdata=[[r["decision"]] for r in recs],
+                        hovertemplate=f"{label(name)}<br>month %{{x}}: flag rate %{{y:.1%}} · %{{customdata[0]}}<extra></extra>")
+        retrained = [r for r in recs if r["retrain"]]
+        for col_i, key in ((1, "recall"), (2, "flag_rate")):
+            fig.add_scatter(x=[r["month"] for r in retrained], y=[r[key] for r in retrained], row=1, col=col_i,
+                            mode="markers", showlegend=False, legendgroup=name, hoverinfo="skip", cliponaxis=False,
+                            marker=dict(size=17, color="rgba(0,0,0,0)", line=dict(color=color(name), width=2)))
+    dark_layout(fig, 400, margin=dict(l=60, r=24, t=90, b=56),
+                legend=dict(orientation="h", x=0, y=1.25, font=dict(size=12, color=TEXT)), hovermode="closest")
+    for a in fig.layout.annotations:
+        a.update(font=dict(size=13, color=INK))
+    fig.update_xaxes(tickvals=shown, ticktext=[f"{m}<br><span style='font-size:11px;color:{MUTED}'>{month_role(m)}</span>"
+                                                for m in shown], showgrid=False, zeroline=False, fixedrange=True)
+    fig.update_yaxes(tickformat=".0%", gridcolor=GRID, zeroline=False, fixedrange=True)
+    return fig
+
+
+def comparison_html(timelines: dict, failed: dict) -> str:
+    def avg(xs):
+        return sum(xs) / len(xs)
+
+    rows = []
+    for name, tl in sorted(timelines.items(), key=lambda kv: -avg([r["recall"] for r in kv[1] if r["month"] >= 3])):
+        dep = [r for r in tl if r["month"] >= 3]
+        retrains = [str(r["month"]) for r in dep if r["retrain"]]
+        alerts = [str(r["month"]) for r in dep if r["decision"] == "alert"]
+        rows.append(
+            f'<tr><td><span class="dot" style="background:{color(name)}"></span>{html.escape(label(name))}</td>'
+            f'<td>{tl[2]["recall"]:.1%}</td><td><b>{avg([r["recall"] for r in dep]):.1%}</b></td>'
+            f'<td>{min(r["recall"] for r in dep):.1%}</td>'
+            f'<td>{avg([r["frozen_recall"] for r in dep]):.1%}</td>'
+            f'<td>{max(r["flag_rate"] for r in dep):.1%}</td>'
+            f'<td>{", ".join(retrains) or "none"}</td><td>{", ".join(alerts) or "none"}</td></tr>')
+    notes = "".join(f'<div class="muted small">{html.escape(label(n))} left out: {html.escape(e)}</div>'
+                    for n, e in failed.items())
+    return f"""
+<div class="card">
+  <div class="card-title">Models side by side, months 3-7</div>
+  <div class="table-wrap"><table class="compare">
+    <tr><th>model</th><th>recall, month 2</th><th>recall, months 3-7</th><th>worst month</th>
+        <th>if never retrained</th><th>highest flag rate</th><th>retrained after month</th><th>alerts</th></tr>
+    {"".join(rows)}
+  </table></div>
+  <div class="muted small">Recall is the share of fraud caught at a 5% false-alarm rate, measured with the labels in
+  hindsight: it ranks the models but the monitor never sees it. Each model runs through the same monitor
+  (its own cutoff and levels, chosen by the same cost table) and retrains when it says so; circles on the
+  chart mark those retrains.</div>{notes}
+</div>"""
+
+
+def compare_models():
+    yield None, message_html("Comparing", "Scoring every saved model through the monitor. "
+                             "The first run retrains some of them and can take several minutes; later runs use a cache.")
+    timelines, failed = {}, {}
+    for name in AVAILABLE:
+        try:
+            timelines[name] = simulate(name)
+        except Exception as e:   # e.g. xgboost not installed on this machine
+            failed[name] = f"{type(e).__name__}: {e}"
+    if not timelines:
+        yield None, comparison_html({}, failed)
+        return
+    yield comparison_figure(timelines), comparison_html(timelines, failed)
 
 
 CSS = """
@@ -506,6 +616,12 @@ CSS = """
 .badge .meaning {font-size: 0.92rem; margin-top: 8px; line-height: 1.35;}
 .detail {flex: 1;}
 .reasons {margin: 8px 0 0 1.1em; padding: 0;}
+.table-wrap {overflow-x: auto;}
+.compare {width: 100%%; border-collapse: collapse; font-variant-numeric: tabular-nums;}
+.compare th {text-align: left; font-weight: 600; color: var(--body-text-color-subdued); font-size: 0.84rem;
+             padding: 6px 10px; border-bottom: 1px solid var(--border-color-primary);}
+.compare td {padding: 8px 10px; border-bottom: 1px solid var(--border-color-primary); white-space: nowrap;}
+.compare .dot {display: inline-block; width: 10px; height: 10px; border-radius: 50%%; margin-right: 8px;}
 .event {margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(57, 135, 229, 0.14);
         border-left: 4px solid #3987e5;}
 
@@ -531,7 +647,8 @@ STYLE_IN_LAUNCH = all(k in inspect.signature(gr.Blocks.launch).parameters for k 
 with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH else STYLE_KWARGS)) as demo:
     gr.Markdown(
         "# Is the fraud model going stale?\n"
-        f"A {MODEL_NAME} trained on months 0-1 of bank account applications scores how risky each one is. "
+        "A model trained on months 0-1 of bank account applications scores how risky each one is "
+        "(pick which model below). "
         "Month 2 is its reference: each month, the monitor compares the model's scores with the reference month's "
         "using the **population stability index (PSI)**. When the scores drift, the applications no longer look "
         "like the ones the model learned from: the monitor raises an **alert**, and past a second level it "
@@ -539,6 +656,8 @@ with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH
         elem_id="hero")
     with gr.Row(elem_id="controls"):
         replay = gr.Button("▶  Play the months", variant="primary", scale=0, min_width=200)
+        model_pick = gr.Dropdown([(label(n), n) for n in AVAILABLE], value=DEFAULT_MODEL, label="Model",
+                                 scale=0, min_width=240)
         slider = gr.Slider(0, 7, value=0, step=1, label="Month (unlocks when the slideshow ends)", interactive=False, scale=1)
     with gr.Row(equal_height=True, elem_id="chart-row"):
         with gr.Column(scale=3):
@@ -546,6 +665,12 @@ with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH
         with gr.Column(scale=1, min_width=280, elem_id="side-col"):
             rules = gr.HTML()
     state = gr.HTML()
+
+    gr.Markdown("## Which model holds up best?\nRuns every model saved in `models/` through the same monitor, "
+                "months 2-7.")
+    compare_btn = gr.Button("Compare models", variant="secondary", scale=0, min_width=200)
+    compare_plot = gr.Plot(show_label=False)
+    compare_table = gr.HTML()
 
     gr.Markdown("## What do the applications look like?\nEach bar is the share of that group's applications, so "
                 "the rare fraud cases (about 1%) are comparable with the legitimate ones.")
@@ -561,10 +686,15 @@ with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH
     show_outputs = [timeline_plot, rules, state, dist_plot, dist_note]
     play_outputs = show_outputs + [slider, dist_month]
     quiet = dict(show_progress="hidden")   # no loading outlines flashing on every step of the slideshow
-    on_load = demo.load(play, inputs=[column, compare], outputs=play_outputs, concurrency_limit=8, **quiet)
-    replay.click(play, inputs=[column, compare], outputs=play_outputs, cancels=[on_load], concurrency_limit=8,
-                 trigger_mode="once", **quiet)   # a second click while it plays is ignored
-    slider.input(go_to, inputs=[slider, column, compare], outputs=show_outputs + [dist_month], **quiet)
+    play_inputs = [column, compare, model_pick]
+    on_load = demo.load(play, inputs=play_inputs, outputs=play_outputs, concurrency_limit=8, **quiet)
+    on_play = replay.click(play, inputs=play_inputs, outputs=play_outputs, cancels=[on_load], concurrency_limit=8,
+                           trigger_mode="once", **quiet)   # a second click while it plays is ignored
+    model_pick.input(play, inputs=play_inputs, outputs=play_outputs, cancels=[on_load, on_play],
+                     concurrency_limit=8, **quiet)   # a new model replays the slideshow
+    slider.input(go_to, inputs=[slider, column, compare, model_pick], outputs=show_outputs + [dist_month], **quiet)
+    compare_btn.click(compare_models, outputs=[compare_plot, compare_table], concurrency_limit=2,
+                      trigger_mode="once", **quiet)
     for control in (column, dist_month, compare):
         control.input(distribution_outputs, inputs=[column, dist_month, compare], outputs=[dist_plot, dist_note], **quiet)
 

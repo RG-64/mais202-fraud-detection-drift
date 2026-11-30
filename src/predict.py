@@ -29,12 +29,11 @@ from __future__ import annotations
 
 import json
 
-import joblib
 import numpy as np
 import pandas as pd
 
 import config
-from src import data, features, monitor
+from src import data, features, models, monitor
 from src.decision import DECISIONS, decide
 
 REQUIRED_KEYS = ("score", "decision", "reasons")
@@ -117,7 +116,7 @@ def load_model():
         raise FileNotFoundError("Base.csv isn't in data/baf/")
     pool, deployment = data.load_track10()
     return {
-        "decision_tree": joblib.load(config.MODELS_DIR / MODEL_FILE),
+        "decision_tree": models.load_saved(MODEL_FILE.removesuffix(".joblib")),
         "thresholds": thresholds,
         "months": {**{m: pool[pool["month"] == m] for m in (0, 1, 2)}, **deployment},
     }

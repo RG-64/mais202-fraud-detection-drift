@@ -200,3 +200,26 @@ def choose_thresholds(y_true, scores, signals_by_month, failing_by_month):
     with open(config.MODELS_DIR / "thresholds.json", "w") as f:
         json.dump(result, f, indent=1)
     return result
+
+
+def calibrate(model, months, deployment=(3, 4, 5, 6, 7)):
+    """Everything predict() needs in thresholds.json, for any fitted model.
+
+    The same steps as the notebook's calibration cells: the 5% FPR cutoff and
+    the normal flag rate on month 2 (validation), then the drift levels chosen
+    by cost on the deployment months, once their labels have arrived.
+    The demo uses it to compare models without a thresholds file for each.
+    """
+    from src import monitor
+
+    y_valid = months[2]["fraud_bool"].to_numpy()
+    ref = monitor.score(model, months[2])
+    threshold = float(metrics.threshold_at_fpr(y_valid, ref, 0.05))
+    valid_recall = metrics.recall_at_fpr(y_valid, ref, 0.05)
+    signals, failing = {}, {}
+    for m in deployment:
+        s = monitor.score(model, months[m])
+        signals[m] = (monitor.psi(ref, s), monitor.flag_rate(s, threshold))
+        failing[m] = monitor.label_check(months[m]["fraud_bool"], s, threshold, valid_recall)["failing"]
+    return {"threshold": threshold, "base_flag_rate": monitor.flag_rate(ref, threshold),
+            **choose_drift_levels(signals, failing)}
