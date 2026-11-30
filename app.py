@@ -6,7 +6,7 @@
 The page plays months 0-7 as a slideshow. Each month is scored with predict(), which
 returns the score (the PSI of the model's scores that month against its scores on the
 reference month), the decision (keep, alert or retrain) and the reasons. When predict()
-says retrain, the page retrains the model the way section 15 of the notebook does: same
+says retrain, the page retrains the model the way section 17 of the notebook does: same
 settings, fitted on months 0 to m-1, and month m becomes the new reference, with a new
 5% FPR threshold chosen on it. Later months are scored with the new model, still through
 predict(). When the slideshow ends, the slider moves through the months. Under the
