@@ -35,7 +35,7 @@ import pandas as pd
 
 import config
 from src import data, features, monitor
-from src.decision import DECISIONS
+from src.decision import DECISIONS, decide
 
 REQUIRED_KEYS = ("score", "decision", "reasons")
 MODEL_FILE = "logreg.joblib"   # change to "decision_tree.joblib" as needed
@@ -130,9 +130,12 @@ def predict(x, model=None) -> dict:
     """Score one input and turn the score into a decision. See the module
     docstring for the contract.
 
-    Track 10: x is a month. The score is the PSI (population stability index)
-    between that month's model scores and the month-2 scores. A higher value
-    means the scores have drifted further.
+    Track 10: x is a month. Two label-free signals are computed on that
+    month's scores, because the newest month has no labels yet:
+      - PSI against the reference month's scores (returned as "score")
+      - flag rate: share of applications at or above the current cutoff
+        (returned as "flag_rate")
+    Either can trigger alert or retrain; the levels are in thresholds.json.
 
     model: pass an object to use instead of load_model(). Handy for tests.
     """
@@ -157,12 +160,17 @@ def predict(x, model=None) -> dict:
 
     scores = monitor.score(fitted, model["months"][x])
     drift = monitor.psi(reference, scores)
+    cutoff = model.get("threshold", t["threshold"])    # the app replaces it after a retrain
+    flags = monitor.flag_rate(scores, cutoff)
+    decision = decide(drift, flags, t)
 
-    if drift >= t["retrain"]:
-        decision = "retrain"
-    elif drift >= t["alert"]:
-        decision = "alert"
-    else:
-        decision = "keep"
-    reasons = [f"PSI {drift:.3f} against month-2 scores (alert at {t['alert']:.2f}, retrain at {t['retrain']:.2f})"]
-    return validate_output(track, {"score": drift, "decision": decision, "reasons": reasons})
+    def level(key, fmt):
+        return "never" if t.get(key) is None else format(t[key], fmt)
+
+    reasons = [
+        f"flag rate {flags:.1%} at cutoff {cutoff:.3f} (validation {t['base_flag_rate']:.1%}; "
+        f"alert at {level('flag_alert', '.1%')}, retrain at {level('flag_retrain', '.1%')})",
+        f"PSI {drift:.3f} against the reference month's scores "
+        f"(alert at {level('alert', '.3f')}, retrain at {level('retrain', '.3f')})",
+    ]
+    return validate_output(track, {"score": drift, "flag_rate": flags, "decision": decision, "reasons": reasons})

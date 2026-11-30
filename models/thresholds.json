@@ -1,5 +1,8 @@
 {
-  "threshold": 0.8266746326954071,
-  "alert": 0.075,
-  "retrain": 0.1
+ "threshold": 0.7964882512108553,
+ "base_flag_rate": 0.05387687163725827,
+ "alert": 0.1,
+ "retrain": 0.25,
+ "flag_alert": 0.08369559541244234,
+ "flag_retrain": 0.08369559541244234
 }

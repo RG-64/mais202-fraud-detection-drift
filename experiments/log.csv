@@ -999,3 +999,19 @@ date,author,model,settings,split,metric,value,notes
 2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,fpr_at_valid_threshold,0.0649,"monthly drift, no retraining"
 2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,roc_auc,0.8058,"monthly drift, no retraining"
 2026-11-24,George,decision_tree,"frozen, trained on months 0-1",month 7,fraud_rate,0.0147,"monthly drift, no retraining"
+2026-11-30,,logreg,"class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4841,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.4933,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0801,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.4933,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.946,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,threshold,0.7964,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8757,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,train_seconds,6.8015,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",train=months 0-1,recall_at_5fpr,0.4841,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_5fpr,0.4933,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,precision_at_op,0.0801,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,recall_at_op,0.4933,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,accuracy_at_op,0.946,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,threshold,0.7964,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,roc_auc,0.8757,baseline
+2026-11-30,,logreg,"class_weight=balanced, seed=42",valid=month 2,train_seconds,10.1691,baseline

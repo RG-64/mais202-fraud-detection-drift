@@ -4,11 +4,12 @@
     import app; app.demo.launch(share=True)    # from a Colab cell, gives a public link
 
 The page plays months 0-7 as a slideshow. Each month is scored with predict(), which
-returns the score (the PSI of the model's scores that month against its scores on the
-reference month), the decision (keep, alert or retrain) and the reasons. When predict()
-says retrain, the page retrains the model the way section 17 of the notebook does: same
-settings, fitted on months 0 to m-1, and month m becomes the new reference, with a new
-5% FPR threshold chosen on it. Later months are scored with the new model, still through
+returns two label-free signals (the PSI of the model's scores that month against its scores
+on the reference month, and the flag rate: the share of applications above the cutoff), the
+decision (keep, alert or retrain) and the reasons. When predict() says retrain, the page
+retrains the model the way section 17 of the notebook does: same settings, fitted on months
+0 to m-1 (labels arrive a month late), and month m becomes the new reference. Month m has no
+labels yet, so the new cutoff is the one that flags the same share of month m as validation did. Later months are scored with the new model, still through
 predict(). When the slideshow ends, the slider moves through the months. Under the
 decision, a chart compares legitimate and fraudulent applications on any column, in one
 month or two.
@@ -36,7 +37,7 @@ from plotly.subplots import make_subplots
 from sklearn.base import clone
 
 import config
-from src import data, features, metrics, monitor
+from src import data, features, monitor
 from src import predict as predict_module
 from src.predict import load_model, predict
 
@@ -45,7 +46,7 @@ if config.require_track() != 10:
 
 MONTHS = list(range(8))
 FIRST_DEPLOYMENT_MONTH = 3
-CACHE_VERSION = "2"   # bump when the simulation below changes, so old caches are ignored
+CACHE_VERSION = "3"   # bump when the simulation below changes, so old caches are ignored
 MODEL_FILE = getattr(predict_module, "MODEL_FILE", "decision_tree.joblib")
 
 # Dark theme. Series colours are the dark steps of the dataviz reference palette; status colours
@@ -58,9 +59,9 @@ STYLE = {"keep": ("#0ca30c", "#7ee07e", "rgba(12, 163, 12, 0.16)"),
          "alert": ("#fab219", "#fdd27a", "rgba(250, 178, 25, 0.16)"),
          "retrain": ("#d03b3b", "#ff9d9d", "rgba(208, 59, 59, 0.20)")}
 NEUTRAL = ("#71717a", "#d4d4d8", "rgba(113, 113, 122, 0.2)")
-MEANING = {"keep": "The model's scores look the way they did on the reference month.",
-           "alert": "The scores have moved. Worth a look before it gets worse.",
-           "retrain": "The scores have moved too far. Retrain the model on recent months."}
+MEANING = {"keep": "The model's scores and alarm volume look the way they did on the reference month.",
+           "alert": "The scores or the alarm volume have moved. Worth a look before it gets worse.",
+           "retrain": "The scores or the alarm volume have moved too far. Retrain the model on recent months."}
 
 
 def month_role(m: int) -> str:
@@ -95,14 +96,15 @@ def fitted_model(state: dict):
 
 
 def levels() -> dict:
-    """The alert and retrain levels on the PSI, when thresholds.json has them."""
+    """The alert and retrain levels on the PSI, when thresholds.json has them (None means never)."""
     t = base_model()["thresholds"]
     return {k: float(t[k]) for k in ("alert", "retrain") if isinstance(t.get(k), (int, float))}
 
 
-def cutoff_on(model, rows) -> float:
-    """The score cutoff that flags 5% of the legitimate applications in `rows`."""
-    return float(metrics.threshold_at_fpr(rows["fraud_bool"], monitor.score(model, rows), 0.05))
+def flag_levels() -> dict:
+    """The alert and retrain levels on the flag rate, and the validation flag rate."""
+    t = base_model()["thresholds"]
+    return {k: t.get(k) for k in ("flag_alert", "flag_retrain", "base_flag_rate")}
 
 
 def retrain(state: dict, month: int):
@@ -113,9 +115,11 @@ def retrain(state: dict, month: int):
     start = time.time()
     model = clone(fitted_model(state)).fit(features.build_features(fit_rows), fit_rows["fraud_bool"])
     reference = monitor.score(model, months[month])
-    new_state = {**state, "model": model, "decision_tree": model, "reference_scores": reference}
-    return new_state, {"rows": len(fit_rows), "seconds": round(time.time() - start, 1),
-                       "threshold": cutoff_on(model, months[month])}
+    # No labels for month `month` yet: flag the same share of it as validation did.
+    threshold = monitor.cutoff_for_flag_rate(reference, state["thresholds"]["base_flag_rate"])
+    new_state = {**state, "model": model, "decision_tree": model, "reference_scores": reference,
+                 "threshold": threshold}
+    return new_state, {"rows": len(fit_rows), "seconds": round(time.time() - start, 1), "threshold": threshold}
 
 
 def _cache_path():
@@ -140,12 +144,13 @@ def simulate() -> list[dict]:
 
     base = base_model()
     state, version, timeline = base, 0, []
-    threshold = cutoff_on(fitted_model(base), base["months"][2])
+    threshold = float(base["thresholds"]["threshold"])
     reference_month, trained_on = 2, "months 0-1"
     for m in MONTHS:
         out = predict(m, model=state)
         frozen = out if version == 0 else predict(m, model=base)
-        rec = {"month": m, "score": float(out["score"]), "decision": out["decision"], "reasons": out["reasons"],
+        rec = {"month": m, "score": float(out["score"]), "flag_rate": float(out["flag_rate"]),
+               "decision": out["decision"], "reasons": out["reasons"],
                "frozen_score": float(frozen["score"]), "frozen_decision": frozen["decision"],
                "threshold": threshold, "reference_month": reference_month, "trained_on": trained_on,
                "model_version": version, "retrain": None}
@@ -274,11 +279,11 @@ def timeline_figure(timeline, upto: int, phase: str):
 
 def rules_html(timeline, upto: int, phase: str) -> str:
     lv, rec = levels(), timeline[upto]
-    if {"alert", "retrain"} <= lv.keys():
-        ranges = {"keep": f"PSI below {lv['alert']:.3f}", "alert": f"{lv['alert']:.3f} to {lv['retrain']:.3f}",
-                  "retrain": f"{lv['retrain']:.3f} or more"}
-    else:
-        ranges = {d: "see models/thresholds.json" for d in STYLE}
+    fl = flag_levels()
+    fmt = lambda v, f: "never" if v is None else format(v, f)
+    ranges = {"keep": "both signals below their alert levels",
+              "alert": f"flag rate ≥ {fmt(fl['flag_alert'], '.1%')} or PSI ≥ {fmt(lv.get('alert'), '.3f')}",
+              "retrain": f"flag rate ≥ {fmt(fl['flag_retrain'], '.1%')} or PSI ≥ {fmt(lv.get('retrain'), '.3f')}"}
     rules = "".join(
         f'<div class="rule{" active" if d == rec["decision"] else ""}">'
         f'<span class="dot" style="background:{STYLE[d][0]}"></span><span class="name">{d}</span>'
@@ -297,14 +302,16 @@ def rules_html(timeline, upto: int, phase: str) -> str:
   <div class="card">
     <div class="card-title">Decision rules</div>
     {rules}
-    <div class="muted small">Rule of thumb: PSI under 0.1 is stable, over 0.25 a large shift.</div>
+    <div class="muted small">Both signals need no labels. Flag rate: share of applications over the cutoff
+    (validation: {fmt(fl['base_flag_rate'], '.1%')}). PSI rule of thumb: under 0.1 stable, over 0.25 a large shift.
+    Levels chosen by cost on past months once their labels arrived.</div>
   </div>
   <div class="card">
     <div class="card-title">Model</div>
     <div class="model-line"><b>{MODEL_NAME}</b>, trained on {trained_on}</div>
     <div class="model-line">reference month: <b>{reference}</b></div>
     <div class="model-line">threshold: <span class="mid">{threshold:.3f}</span></div>
-    <div class="muted small">flags 5% of the reference month's legitimate applications</div>
+    <div class="muted small">flags {fmt(fl['base_flag_rate'], '.1%')} of the reference month's applications</div>
     <div class="card-subtitle">Retrains: {len(history)}</div>
     <ul class="history">{changes}</ul>
   </div>
@@ -339,7 +346,7 @@ def state_html(timeline, upto: int, phase: str) -> str:
   </div>
   <div class="detail">
     <div class="card-title">Month {m} · {month_role(m)}</div>
-    <div class="big">PSI {rec["score"]:.3f} <span class="muted unit">against month {rec["reference_month"]}</span></div>
+    <div class="big">flag rate {rec["flag_rate"]:.1%} · PSI {rec["score"]:.3f} <span class="muted unit">against month {rec["reference_month"]}</span></div>
     <ul class="reasons">{reasons}</ul>
     {event}{frozen}
   </div>

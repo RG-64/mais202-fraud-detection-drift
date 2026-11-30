@@ -68,36 +68,135 @@ def check_costs(track: int | None = None) -> None:
         )
 
 
-def choose_thresholds(y_true, scores, amounts=None, psi_by_month=None, failing_by_month=None):
-    """Track 10: the 5% FPR score cutoff, plus the PSI levels for alert and retrain.
+# Track 10 -------------------------------------------------------------------
+#
+# Live decision: two label-free signals, each with an alert and a retrain level.
+#   psi        how far the score distribution moved (any direction)
+#   flag rate  share of applications above the cutoff (direction: too many alarms)
+# A level of None means "never act on this signal".
+#
+# The levels are chosen by cost on past months whose labels have arrived
+# (monitor.label_check says which of those were failing). The newest month is
+# never used to choose its own levels.
 
-    Returns {"threshold": ..., "alert": ..., "retrain": ...} and saves it to
-    models/thresholds.json, which predict() reads.
+SIGNALS = (("psi", "alert", "retrain"), ("flag_rate", "flag_alert", "flag_retrain"))
+
+
+PSI_BACKSTOP = {"alert": 0.10, "retrain": 0.25}   # rule of thumb: 0.1 moderate, 0.25 large shift
+
+
+def default_levels(base_flag_rate: float) -> dict:
+    """Levels to use before any month has labels: the PSI rule of thumb
+    and 25% / 50% more alarms than on validation."""
+    return {**PSI_BACKSTOP,
+            "flag_alert": 1.25 * base_flag_rate, "flag_retrain": 1.50 * base_flag_rate}
+
+
+def decide(psi: float, flag_rate: float, levels: dict) -> str:
+    """keep / alert / retrain from the two live signals. Either signal can trigger."""
+    values = {"psi": psi, "flag_rate": flag_rate}
+
+    def over(signal, key):
+        level = levels.get(key)
+        return level is not None and values[signal] >= level
+
+    if any(over(sig, r) for sig, _, r in SIGNALS):
+        return "retrain"
+    if any(over(sig, a) for sig, a, _ in SIGNALS):
+        return "alert"
+    return "keep"
+
+
+def _candidates(values):
+    """Levels worth trying for one signal: act on every month (0), halfway
+    between neighbouring observed values, or never (None). Halfway points keep
+    a level from sitting exactly on one month's value."""
+    v = sorted(set(float(x) for x in values))
+    return [0.0] + [(a + b) / 2 for a, b in zip(v, v[1:])] + [None]
+
+
+def _pairs(values):
+    """(alert, retrain) pairs with alert <= retrain, least sensitive first, so
+    that ties go to the rule that acts less."""
+    c = _candidates(values)[::-1]
+    key = lambda x: float("inf") if x is None else x
+    return [(a, r) for r in c for a in c if key(a) <= key(r)]
+
+
+def total_cost(signals_by_month, failing_by_month, levels):
+    total = 0
+    for m, (p, f) in signals_by_month.items():
+        truth = "fraud" if failing_by_month[m] else "legit"
+        total += COSTS[(truth, decide(p, f, levels))]
+    return total
+
+
+def choose_drift_levels(signals_by_month, failing_by_month):
+    """Pick the four levels with the lowest total COSTS.
+
+    signals_by_month: {month: (psi, flag_rate)}, label-free.
+    failing_by_month: {month: bool}, from monitor.label_check on labelled months.
     """
-    threshold = metrics.threshold_at_fpr(y_true, scores, 0.05)
-    hi = max(psi_by_month.values()) * 1.2 or 0.3
-    levels = choose_drift_levels(
-        psi_by_month, failing_by_month,
-        alert_grid=np.linspace(0, hi, 60),
-        retrain_grid=np.linspace(0, hi, 60),
-    )
-    result = {"threshold": float(threshold), **levels}
-    with open(config.MODELS_DIR / "thresholds.json", "w") as f:
-        json.dump(result, f)
-    return result
-
-def choose_drift_levels(psi_by_month, failing_by_month, alert_grid, retrain_grid):
-    """Pick (alert, retrain) PSI levels with the lowest total COSTS."""
+    psi_pairs = _pairs([p for p, _ in signals_by_month.values()])
+    flag_pairs = _pairs([f for _, f in signals_by_month.values()])
     best = None
-    for a in alert_grid:
-        for r in retrain_grid:
-            if r < a:
-                continue
-            total = 0
-            for m, p in psi_by_month.items():
-                decision = "retrain" if p >= r else "alert" if p >= a else "keep"
-                truth = "fraud" if failing_by_month[m] else "legit"
-                total += COSTS[(truth, decision)]
-            if best is None or total < best[0]:
-                best = (total, a, r)
-    return {"alert": best[1], "retrain": best[2]}
+    for pa, pr in psi_pairs:
+        for fa, fr in flag_pairs:
+            levels = {"alert": pa, "retrain": pr, "flag_alert": fa, "flag_retrain": fr}
+            cost = total_cost(signals_by_month, failing_by_month, levels)
+            if best is None or cost < best[0]:
+                best = (cost, levels)
+    cost, levels = best
+    # A signal that never mattered on these months comes out as None. Keep the
+    # PSI rule of thumb as a backstop (e.g. for scores drifting down) whenever
+    # it costs nothing on the labelled months.
+    for key, value in PSI_BACKSTOP.items():
+        trial = {**levels, key: value}
+        if levels[key] is None and _ordered(trial) and total_cost(signals_by_month, failing_by_month, trial) == cost:
+            levels = trial
+    return levels
+
+
+def _ordered(levels):
+    key = lambda x: float("inf") if x is None else x
+    return key(levels["alert"]) <= key(levels["retrain"]) and key(levels["flag_alert"]) <= key(levels["flag_retrain"])
+
+
+def walk_forward(signals_by_month, failing_by_month, base_flag_rate, label_lag=1):
+    """Honest estimate of how the rule does on months it has not seen.
+
+    Each month m is decided with levels chosen only on months whose labels
+    have arrived by then (months <= m - label_lag). With none yet, the
+    default levels are used. Returns one row per month.
+    """
+    rows = []
+    for m in sorted(signals_by_month):
+        known = [k for k in signals_by_month if k <= m - label_lag]
+        if known:
+            levels = choose_drift_levels({k: signals_by_month[k] for k in known},
+                                         {k: failing_by_month[k] for k in known})
+            source = f"chosen on months {min(known)}-{max(known)}"
+        else:
+            levels, source = default_levels(base_flag_rate), "defaults (no labels yet)"
+        p, f = signals_by_month[m]
+        d = decide(p, f, levels)
+        truth = "fraud" if failing_by_month[m] else "legit"
+        rows.append({"month": m, "psi": p, "flag_rate": f, "decision": d,
+                     "failing": failing_by_month[m], "cost": COSTS[(truth, d)], "levels": source})
+    return rows
+
+
+def choose_thresholds(y_true, scores, signals_by_month, failing_by_month):
+    """Track 10: the 5% FPR score cutoff, plus the drift levels for alert and retrain.
+
+    y_true, scores: the validation month (labelled), scored by the model.
+    signals_by_month, failing_by_month: the labelled deployment months, see
+    choose_drift_levels. Saves to models/thresholds.json, which predict() reads.
+    """
+    threshold = float(metrics.threshold_at_fpr(y_true, scores, 0.05))
+    base_flag_rate = float(np.mean(np.asarray(scores) >= threshold))
+    levels = choose_drift_levels(signals_by_month, failing_by_month)
+    result = {"threshold": threshold, "base_flag_rate": base_flag_rate, **levels}
+    with open(config.MODELS_DIR / "thresholds.json", "w") as f:
+        json.dump(result, f, indent=1)
+    return result
