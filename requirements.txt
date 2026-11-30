@@ -2,4 +2,8 @@
 # These are the extras the project needs.
 kagglehub>=0.3
 gradio>=4.0
+plotly>=5.0          # the demo's charts
 pytest>=7.0
+# The saved models in models/ were pickled with this version (Colab's), and a laptop
+# can only load them with the same one. Change it together with the models.
+scikit-learn==1.6.1
