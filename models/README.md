@@ -19,6 +19,6 @@ applications and returns the share above the threshold (5% on month 2):
 keep below `alert`, alert from `alert`, retrain from `retrain`. The levels are
 placeholders until D3.1 sets them from the cost table.
 
-They were saved with scikit-learn 1.9.1. A joblib file only loads reliably with
-a similar scikit-learn version, so if `joblib.load` fails, check the version
+They were saved with scikit-learn 1.6.1 (Colab's version), which `requirements.txt` pins.
+A joblib file only loads reliably with the same scikit-learn version, so if `joblib.load` fails, check the version
 first.
