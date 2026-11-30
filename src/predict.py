@@ -38,6 +38,7 @@ from src import data, features
 from src.decision import DECISIONS
 
 REQUIRED_KEYS = ("score", "decision", "reasons")
+MODEL_FILE = "logreg.joblib"   # change to "decision_tree.joblib" as needed
 
 # The minimum each dict-shaped input has to carry. The loaders have the full
 # column lists; these are the ones a model can't do without.
@@ -116,7 +117,7 @@ def load_model():
         raise FileNotFoundError("Base.csv isn't in data/baf/")
     pool, deployment = data.load_track10()
     return {
-        "decision_tree": joblib.load(config.MODELS_DIR / "decision_tree.joblib"),
+        "decision_tree": joblib.load(config.MODELS_DIR / MODEL_FILE),
         "thresholds": thresholds,
         "months": {**{m: pool[pool["month"] == m] for m in (0, 1, 2)}, **deployment},
     }
@@ -129,9 +130,9 @@ def predict(x, model=None) -> dict:
     """Score one input and turn the score into a decision. See the module
     docstring for the contract.
 
-    Track 10: x is a month. The score is the share of that month's applications
-    the tree flags at the threshold chosen on month 2, where it flagged 5%.
-    A higher share means the data has drifted.
+    Track 10: x is a month. The score is the PSI (population stability index)
+    between that month's model scores and the month-2 scores. A higher value
+    means the scores have drifted further.
 
     model: pass an object to use instead of load_model(). Handy for tests.
     """
@@ -145,15 +146,23 @@ def predict(x, model=None) -> dict:
         model = _MODEL
     t = model["thresholds"]
 
-    rows = model["months"][x]
-    scores = model["decision_tree"].predict_proba(features.build_features(rows))[:, 1]
-    flagged = float((scores >= t["threshold"]).mean())
+    fitted = model.get("model")
+    if fitted is None:
+        fitted = model["decision_tree"]        # in case a test passes the old key
 
-    if flagged >= t["retrain"]:
+    reference = model.get("reference_scores")
+    if reference is None:
+        reference = monitor.score(fitted, model["months"][2])
+        model["reference_scores"] = reference
+
+    scores = monitor.score(fitted, model["months"][x])
+    drift = monitor.psi(reference, scores)
+
+    if drift >= t["retrain"]:
         decision = "retrain"
-    elif flagged >= t["alert"]:
+    elif drift >= t["alert"]:
         decision = "alert"
     else:
         decision = "keep"
-    reasons = [f"{flagged:.1%} of applications flagged (5% on month 2; alert at {t['alert']:.1%}, retrain at {t['retrain']:.1%})"]
-    return validate_output(track, {"score": flagged, "decision": decision, "reasons": reasons})
+    reasons = [f"PSI {drift:.3f} against month-2 scores (alert at {t['alert']:.2f}, retrain at {t['retrain']:.2f})"]
+    return validate_output(track, {"score": drift, "decision": decision, "reasons": reasons})

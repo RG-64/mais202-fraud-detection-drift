@@ -1,4 +1,6 @@
 import numpy as np
+from src import features
+
 
 
 def psi(reference, new, bins=10, eps=1e-6):
@@ -16,3 +18,8 @@ def psi(reference, new, bins=10, eps=1e-6):
     p_ref = np.clip(np.histogram(reference, edges)[0] / len(reference), eps, None)
     p_new = np.clip(np.histogram(new, edges)[0] / len(new), eps, None)
     return float(np.sum((p_new - p_ref) * np.log(p_new / p_ref)))
+
+
+def score(model, df):
+    """Fraud scores from any fitted pipeline in models.py."""
+    return model.predict_proba(features.build_features(df))[:, 1]

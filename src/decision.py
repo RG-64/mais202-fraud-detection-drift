@@ -5,6 +5,9 @@ that turn scores into decisions are yours too (D3.1).
 """
 
 import config
+import json
+import numpy as np
+from src import metrics
 
 # The decisions each track's system can make. predict() must return one of
 # these for your track; test_predict.py checks it.
@@ -65,17 +68,36 @@ def check_costs(track: int | None = None) -> None:
         )
 
 
-def choose_thresholds(y_true, scores, amounts=None):
-    """Pick the thresholds (one, or two for tracks with a middle decision)
-    that minimise total cost under COSTS on the validation set.
+def choose_thresholds(y_true, scores, amounts=None, psi_by_month=None, failing_by_month=None):
+    """Track 10: the 5% FPR score cutoff, plus the PSI levels for alert and retrain.
 
-    Returns a dict like {"block": 0.91} or {"verify": 0.4, "decline": 0.8},
-    which predict() reads to turn a score into a decision.
-
-
-    
-    TODO D3.1: implement. Sweep candidate thresholds, compute total cost at
-    each with COSTS (and the amounts, where a cost is "amount"), keep the
-    cheapest. Save the result to models/thresholds.json.
+    Returns {"threshold": ..., "alert": ..., "retrain": ...} and saves it to
+    models/thresholds.json, which predict() reads.
     """
-    raise NotImplementedError("TODO D3.1: implement choose_thresholds in src/decision.py")
+    threshold = metrics.threshold_at_fpr(y_true, scores, 0.05)
+    hi = max(psi_by_month.values()) * 1.2 or 0.3
+    levels = choose_drift_levels(
+        psi_by_month, failing_by_month,
+        alert_grid=np.linspace(0, hi, 60),
+        retrain_grid=np.linspace(0, hi, 60),
+    )
+    result = {"threshold": float(threshold), **levels}
+    with open(config.MODELS_DIR / "thresholds.json", "w") as f:
+        json.dump(result, f)
+    return result
+
+def choose_drift_levels(psi_by_month, failing_by_month, alert_grid, retrain_grid):
+    """Pick (alert, retrain) PSI levels with the lowest total COSTS."""
+    best = None
+    for a in alert_grid:
+        for r in retrain_grid:
+            if r < a:
+                continue
+            total = 0
+            for m, p in psi_by_month.items():
+                decision = "retrain" if p >= r else "alert" if p >= a else "keep"
+                truth = "fraud" if failing_by_month[m] else "legit"
+                total += COSTS[(truth, decision)]
+            if best is None or total < best[0]:
+                best = (total, a, r)
+    return {"alert": best[1], "retrain": best[2]}
