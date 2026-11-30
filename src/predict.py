@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 import config
-from src import data, features
+from src import data, features, monitor
 from src.decision import DECISIONS
 
 REQUIRED_KEYS = ("score", "decision", "reasons")
