@@ -4,15 +4,16 @@
     import app; app.demo.launch(share=True)    # from a Colab cell, gives a public link
 
 The page plays months 0-7 as a slideshow. Each month is scored with predict(), which
-returns the score (the share of the month's applications the tree flags), the decision
-(keep, alert or retrain) and the reasons. When predict() says retrain, the page retrains
-the tree the way section 15 of the notebook does: same settings, fitted on months 0 to m-1,
-with a new 5% FPR threshold chosen on month m. Later months are then scored with the new
-model, still through predict(). When the slideshow ends, the slider moves through the months.
-Under the decision, a chart compares legitimate and fraudulent applications on any column,
-in one month or two.
+returns the score (the PSI of the model's scores that month against its scores on the
+reference month), the decision (keep, alert or retrain) and the reasons. When predict()
+says retrain, the page retrains the model the way section 15 of the notebook does: same
+settings, fitted on months 0 to m-1, and month m becomes the new reference, with a new
+5% FPR threshold chosen on it. Later months are scored with the new model, still through
+predict(). When the slideshow ends, the slider moves through the months. Under the
+decision, a chart compares legitimate and fraudulent applications on any column, in one
+month or two.
 
-Decisions and levels come from predict() and models/thresholds.json, so new thresholds show
+Decisions and levels come from predict() and models/thresholds.json, so new levels show
 up here without editing this file. The first run scores every month and caches the result
 in data/, so later starts are quick.
 """
@@ -27,6 +28,7 @@ import json
 import time
 
 import gradio as gr
+import joblib
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -34,7 +36,8 @@ from plotly.subplots import make_subplots
 from sklearn.base import clone
 
 import config
-from src import data, features, metrics
+from src import data, features, metrics, monitor
+from src import predict as predict_module
 from src.predict import load_model, predict
 
 if config.require_track() != 10:
@@ -42,23 +45,39 @@ if config.require_track() != 10:
 
 MONTHS = list(range(8))
 FIRST_DEPLOYMENT_MONTH = 3
-CACHE_VERSION = "1"   # bump when the simulation below changes, so old caches are ignored
+CACHE_VERSION = "2"   # bump when the simulation below changes, so old caches are ignored
+MODEL_FILE = getattr(predict_module, "MODEL_FILE", "decision_tree.joblib")
 
+# Dark theme. Series colours are the dark steps of the dataviz reference palette; status colours
+# are its fixed status steps, always shown next to the word they stand for.
 FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-INK, MUTED, GRID = "#101828", "#667085", "#eef0f3"
-LEGIT, FRAUD, RETRAINED = "#2a78d6", "#e0453a", "#2a78d6"
+INK, TEXT, MUTED, GRID = "#f4f4f5", "#d4d4d8", "#a1a1aa", "#2e2e33"
+LEGIT, FRAUD, RETRAINED = "#3987e5", "#e66767", "#3987e5"
 # Per decision: (mark on the chart, text on the badge, badge background).
-STYLE = {"keep": ("#2e9d63", "#0b5d33", "#e3f4ea"),
-         "alert": ("#e3a008", "#7a5200", "#fff4d6"),
-         "retrain": ("#d0453a", "#8c1d15", "#fde4e1")}
-NEUTRAL = ("#98a2b3", "#344054", "#f2f4f7")
-MEANING = {"keep": "The model behaves the way it did on validation.",
-           "alert": "The model flags more applications than it should. Worth a look.",
-           "retrain": "The model has drifted too far. Retrain it on recent months."}
+STYLE = {"keep": ("#0ca30c", "#7ee07e", "rgba(12, 163, 12, 0.16)"),
+         "alert": ("#fab219", "#fdd27a", "rgba(250, 178, 25, 0.16)"),
+         "retrain": ("#d03b3b", "#ff9d9d", "rgba(208, 59, 59, 0.20)")}
+NEUTRAL = ("#71717a", "#d4d4d8", "rgba(113, 113, 122, 0.2)")
+MEANING = {"keep": "The model's scores look the way they did on the reference month.",
+           "alert": "The scores have moved. Worth a look before it gets worse.",
+           "retrain": "The scores have moved too far. Retrain the model on recent months."}
 
 
 def month_role(m: int) -> str:
     return {0: "train", 1: "train", 2: "validation"}.get(m, "deployment")
+
+
+def model_name(pipeline) -> str:
+    last = pipeline.steps[-1][1] if hasattr(pipeline, "steps") else pipeline
+    names = {"LogisticRegression": "logistic regression", "DecisionTreeClassifier": "decision tree",
+             "RandomForestClassifier": "random forest", "HistGradientBoostingClassifier": "gradient-boosted model"}
+    return names.get(type(last).__name__, type(last).__name__)
+
+
+try:
+    MODEL_NAME = model_name(joblib.load(config.MODELS_DIR / MODEL_FILE))
+except Exception:   # the page still opens; the slideshow reports the actual problem
+    MODEL_NAME = "model"
 
 
 # ---------------------------------------------------------------------------
@@ -67,34 +86,45 @@ def month_role(m: int) -> str:
 
 @functools.lru_cache(maxsize=1)
 def base_model() -> dict:
-    """What predict() loads: the saved tree, models/thresholds.json and the applications of every month."""
+    """What predict() loads: the saved model, models/thresholds.json and the applications of every month."""
     return load_model()
 
 
+def fitted_model(state: dict):
+    return state.get("model") if state.get("model") is not None else state["decision_tree"]
+
+
 def levels() -> dict:
-    """The alert and retrain levels on the flag rate, when thresholds.json has them."""
+    """The alert and retrain levels on the PSI, when thresholds.json has them."""
     t = base_model()["thresholds"]
     return {k: float(t[k]) for k in ("alert", "retrain") if isinstance(t.get(k), (int, float))}
 
 
+def cutoff_on(model, rows) -> float:
+    """The score cutoff that flags 5% of the legitimate applications in `rows`."""
+    return float(metrics.threshold_at_fpr(rows["fraud_bool"], monitor.score(model, rows), 0.05))
+
+
 def retrain(state: dict, month: int):
-    """Refit the tree's settings on months 0..month-1, then choose the 5% FPR threshold on `month`."""
+    """Refit the same settings on months 0..month-1. Month `month` becomes the reference:
+    its scores are what later months are compared with, and the new threshold is chosen on it."""
     months = state["months"]
     fit_rows = pd.concat([months[m] for m in range(month)], ignore_index=True)
     start = time.time()
-    tree = clone(state["decision_tree"]).fit(features.build_features(fit_rows), fit_rows["fraud_bool"])
-    held_out = months[month]
-    scores = tree.predict_proba(features.build_features(held_out))[:, 1]
-    threshold = float(metrics.threshold_at_fpr(held_out["fraud_bool"], scores, 0.05))
-    new_state = {**state, "decision_tree": tree, "thresholds": {**state["thresholds"], "threshold": threshold}}
-    return new_state, {"rows": len(fit_rows), "seconds": round(time.time() - start, 1)}
+    model = clone(fitted_model(state)).fit(features.build_features(fit_rows), fit_rows["fraud_bool"])
+    reference = monitor.score(model, months[month])
+    new_state = {**state, "model": model, "decision_tree": model, "reference_scores": reference}
+    return new_state, {"rows": len(fit_rows), "seconds": round(time.time() - start, 1),
+                       "threshold": cutoff_on(model, months[month])}
 
 
 def _cache_path():
-    """The cache is only reused for the same model, thresholds and data file."""
-    h = hashlib.sha256(CACHE_VERSION.encode())
-    for name in ("thresholds.json", "decision_tree.joblib"):
-        h.update((config.MODELS_DIR / name).read_bytes())
+    """The cache is only reused for the same model, levels, monitor code and data file."""
+    h = hashlib.sha256(f"{CACHE_VERSION}|{MODEL_FILE}".encode())
+    for path in (config.MODELS_DIR / "thresholds.json", config.MODELS_DIR / MODEL_FILE,
+                 config.ROOT / "src" / "predict.py", config.ROOT / "src" / "monitor.py",
+                 config.ROOT / "src" / "features.py"):
+        h.update(path.read_bytes())
     base_csv = data._find_local(data._dataset_dir(None, "baf"), "Base.csv")
     if base_csv is not None:
         h.update(f"{base_csv.resolve()}|{base_csv.stat().st_size}|{base_csv.stat().st_mtime_ns}".encode())
@@ -110,20 +140,23 @@ def simulate() -> list[dict]:
 
     base = base_model()
     state, version, timeline = base, 0, []
+    threshold = cutoff_on(fitted_model(base), base["months"][2])
+    reference_month, trained_on = 2, "months 0-1"
     for m in MONTHS:
         out = predict(m, model=state)
         frozen = out if version == 0 else predict(m, model=base)
         rec = {"month": m, "score": float(out["score"]), "decision": out["decision"], "reasons": out["reasons"],
                "frozen_score": float(frozen["score"]), "frozen_decision": frozen["decision"],
-               "threshold": float(state["thresholds"]["threshold"]), "model_version": version, "retrain": None}
+               "threshold": threshold, "reference_month": reference_month, "trained_on": trained_on,
+               "model_version": version, "retrain": None}
         if out["decision"] == "retrain" and m >= FIRST_DEPLOYMENT_MONTH:
             new_state, info = retrain(state, m)
             version += 1
-            rec["retrain"] = {"trained_on": f"months 0-{m - 1}", **info,
-                              "old_threshold": rec["threshold"],
-                              "new_threshold": float(new_state["thresholds"]["threshold"]),
+            rec["retrain"] = {"trained_on": f"months 0-{m - 1}", "rows": info["rows"], "seconds": info["seconds"],
+                              "old_threshold": threshold, "new_threshold": info["threshold"],
                               "score_after": float(predict(m, model=new_state)["score"])}
-            state = new_state
+            state, threshold = new_state, info["threshold"]
+            reference_month, trained_on = m, f"months 0-{m - 1}"
         timeline.append(rec)
 
     cache.parent.mkdir(exist_ok=True)
@@ -151,10 +184,21 @@ def final_phase(rec) -> str:
 # The timeline chart and the panels beside and under it
 # ---------------------------------------------------------------------------
 
+CHART_HEIGHT = 480
+
+
+def dark_layout(fig, height, **kwargs):
+    fig.update_layout(
+        height=height, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+        font=dict(family=FONT, color=TEXT, size=13),
+        hoverlabel=dict(bgcolor="#27272a", bordercolor="#3f3f46", font=dict(family=FONT, size=12, color=INK)),
+        **kwargs)
+
+
 def timeline_figure(timeline, upto: int, phase: str):
     lv = levels()
     ymax = max([r["score"] for r in timeline] + [r["frozen_score"] for r in timeline]
-               + list(lv.values()) + [0.06]) * 1.22
+               + list(lv.values()) + [0.02]) * 1.25
     shown = [r for r in timeline if r["month"] <= upto]
     done = lambda r: r["retrain"] and (r["month"] < upto or phase == "retrained")
     fig = go.Figure()
@@ -162,68 +206,68 @@ def timeline_figure(timeline, upto: int, phase: str):
     # The decision zones, the same ones listed beside the chart.
     if {"alert", "retrain"} <= lv.keys():
         for y0, y1, name in [(0, lv["alert"], "keep"), (lv["alert"], lv["retrain"], "alert"), (lv["retrain"], ymax, "retrain")]:
-            fig.add_hrect(y0=y0, y1=y1, fillcolor=STYLE[name][0], opacity=0.08, line_width=0, layer="below")
+            fig.add_hrect(y0=y0, y1=y1, fillcolor=STYLE[name][0], opacity=0.09, line_width=0, layer="below")
         for name in ("alert", "retrain"):
             fig.add_hline(y=lv[name], line=dict(color=STYLE[name][0], width=1, dash="dot"), layer="below")
-    fig.add_vline(x=2.5, line=dict(color="#d0d5dd", width=1, dash="dash"), layer="below")
+    fig.add_vline(x=2.5, line=dict(color="#52525b", width=1, dash="dash"), layer="below")
     fig.add_annotation(x=2.58, y=ymax, text="deployment →", showarrow=False, xanchor="left", yanchor="top",
                        font=dict(size=11, color=MUTED))
 
     if any(r["retrain"] for r in timeline):
         fig.add_scatter(x=[r["month"] for r in shown], y=[r["frozen_score"] for r in shown], mode="lines+markers",
-                        name="if never retrained", line=dict(color="#b8bfca", width=2, dash="dot"),
-                        marker=dict(size=6, color="#b8bfca"),
-                        hovertemplate="Month %{x}, never retrained: %{y:.1%} flagged<extra></extra>")
+                        name="if never retrained", line=dict(color="#71717a", width=2, dash="dot"),
+                        marker=dict(size=6, color="#71717a"), cliponaxis=False,
+                        hovertemplate="Month %{x}, never retrained: PSI %{y:.3f}<extra></extra>")
 
     xs, ys = [], []
     for r in shown:
         xs.append(r["month"]); ys.append(r["score"])
         if done(r):
             xs.append(r["month"]); ys.append(r["retrain"]["score_after"])
-    fig.add_scatter(x=xs, y=ys, mode="lines", line=dict(color="#475467", width=2.5), hoverinfo="skip", showlegend=False)
+    fig.add_scatter(x=xs, y=ys, mode="lines", line=dict(color="#a1a1aa", width=2.5), hoverinfo="skip",
+                    showlegend=False, cliponaxis=False)
 
     fig.add_scatter(
-        x=[r["month"] for r in shown], y=[r["score"] for r in shown], mode="markers+text",
-        text=[r["decision"] for r in shown], textposition="top center", textfont=dict(size=12, color="#344054"),
-        marker=dict(size=15, color=[STYLE.get(r["decision"], NEUTRAL)[0] for r in shown], line=dict(color="white", width=2)),
-        customdata=[[r["decision"], r["threshold"]] for r in shown], showlegend=False,
-        hovertemplate="Month %{x}: <b>%{customdata[0]}</b><br>%{y:.1%} of applications flagged"
-                      "<br>model threshold %{customdata[1]:.3f}<extra></extra>")
+        x=[r["month"] for r in shown], y=[r["score"] for r in shown], mode="markers+text", cliponaxis=False,
+        text=[r["decision"] for r in shown], textposition="top center", textfont=dict(size=12, color=TEXT),
+        marker=dict(size=15, color=[STYLE.get(r["decision"], NEUTRAL)[0] for r in shown], line=dict(color="#18181b", width=2)),
+        customdata=[[r["decision"], r["reference_month"]] for r in shown], showlegend=False,
+        hovertemplate="Month %{x}: <b>%{customdata[0]}</b><br>PSI %{y:.3f} against month %{customdata[1]}<extra></extra>")
 
     after = [r for r in shown if done(r)]
     if after:
         fig.add_scatter(
             x=[r["month"] for r in after], y=[r["retrain"]["score_after"] for r in after], mode="markers",
-            name="after retraining", marker=dict(size=13, color="white", line=dict(color=RETRAINED, width=3)),
-            customdata=[[r["retrain"]["new_threshold"]] for r in after],
-            hovertemplate="Month %{x} after retraining: %{y:.1%} flagged<br>new threshold %{customdata[0]:.3f}<extra></extra>")
+            name="after retraining", cliponaxis=False,
+            marker=dict(size=13, color="#18181b", line=dict(color=RETRAINED, width=3)),
+            hovertemplate="Month %{x} after retraining: PSI %{y:.3f} (it is the new reference)<extra></extra>")
     for r in after:
         rt = r["retrain"]
         fig.add_annotation(x=r["month"], y=rt["score_after"], ax=r["month"], ay=r["score"], xref="x", yref="y",
                            axref="x", ayref="y", showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=2,
                            arrowcolor=RETRAINED, text="", standoff=9, startstandoff=9)
         fig.add_annotation(x=r["month"], y=(r["score"] + rt["score_after"]) / 2, xshift=12, xanchor="left",
-                           showarrow=False, align="left", font=dict(size=11, color="#344054"),
-                           text=f"<b>retrained</b><br>threshold {rt['old_threshold']:.3f} → {rt['new_threshold']:.3f}")
+                           showarrow=False, align="left", font=dict(size=11, color=TEXT),
+                           text=f"<b>retrained</b><br>new reference: month {r['month']}<br>"
+                                f"threshold {rt['old_threshold']:.3f} → {rt['new_threshold']:.3f}")
 
     cur = shown[-1]
     cur_y = cur["retrain"]["score_after"] if phase == "retrained" and cur["retrain"] else cur["score"]
-    fig.add_scatter(x=[upto], y=[cur_y], mode="markers", hoverinfo="skip", showlegend=False,
+    fig.add_scatter(x=[upto], y=[cur_y], mode="markers", hoverinfo="skip", showlegend=False, cliponaxis=False,
                     marker=dict(size=32, color="rgba(0,0,0,0)", line=dict(color=INK, width=2)))
     if phase == "retraining":
         fig.add_annotation(x=upto, y=cur["score"], xshift=22, xanchor="left", showarrow=False,
                            font=dict(size=12, color=INK), text=f"<b>retraining</b> on {cur['retrain']['trained_on']}…")
 
-    fig.update_layout(
-        height=440, margin=dict(l=56, r=24, t=48, b=64), plot_bgcolor="white", paper_bgcolor="white",
-        font=dict(family=FONT, color="#344054", size=13),
-        title=dict(text="Share of each month's applications the model flags", x=0.01, y=0.97,
-                   font=dict(size=15, color=INK)),
-        legend=dict(orientation="h", x=1, xanchor="right", y=1.08, font=dict(size=12)),
-        hoverlabel=dict(bgcolor="white", font=dict(family=FONT, size=12)),
+    dark_layout(
+        fig, CHART_HEIGHT, margin=dict(l=60, r=24, t=52, b=64),
+        title=dict(text="How far the model's scores have drifted: PSI against the reference month",
+                   x=0.01, y=0.97, font=dict(size=15, color=INK)),
+        legend=dict(orientation="h", x=1, xanchor="right", y=1.07, font=dict(size=12, color=TEXT)),
         xaxis=dict(range=[-0.5, 7.5], tickvals=MONTHS, showgrid=False, zeroline=False, fixedrange=True,
                    ticktext=[f"<b>{m}</b><br><span style='font-size:11px;color:{MUTED}'>{month_role(m)}</span>" for m in MONTHS]),
-        yaxis=dict(range=[0, ymax], tickformat=".0%", gridcolor=GRID, zeroline=False, fixedrange=True),
+        yaxis=dict(range=[0, ymax], tickformat=".3~f", gridcolor=GRID, zeroline=False, fixedrange=True,
+                   title=dict(text="PSI", font=dict(size=12, color=MUTED))),
     )
     return fig
 
@@ -231,8 +275,8 @@ def timeline_figure(timeline, upto: int, phase: str):
 def rules_html(timeline, upto: int, phase: str) -> str:
     lv, rec = levels(), timeline[upto]
     if {"alert", "retrain"} <= lv.keys():
-        ranges = {"keep": f"below {lv['alert']:.1%}", "alert": f"{lv['alert']:.1%} to {lv['retrain']:.1%}",
-                  "retrain": f"{lv['retrain']:.1%} or more"}
+        ranges = {"keep": f"PSI below {lv['alert']:.3f}", "alert": f"{lv['alert']:.3f} to {lv['retrain']:.3f}",
+                  "retrain": f"{lv['retrain']:.3f} or more"}
     else:
         ranges = {d: "see models/thresholds.json" for d in STYLE}
     rules = "".join(
@@ -241,24 +285,29 @@ def rules_html(timeline, upto: int, phase: str) -> str:
         f'<span class="range">{ranges[d]}</span></div>' for d in STYLE)
 
     retrained_now = phase == "retrained" and rec["retrain"]
-    threshold = rec["retrain"]["new_threshold"] if retrained_now else rec["threshold"]
+    if retrained_now:
+        threshold, reference, trained_on = rec["retrain"]["new_threshold"], upto, rec["retrain"]["trained_on"]
+    else:
+        threshold, reference, trained_on = rec["threshold"], rec["reference_month"], rec["trained_on"]
     history = [r for r in timeline if r["retrain"] and (r["month"] < upto or (r["month"] == upto and retrained_now))]
-    set_on = f"month {history[-1]['month']}" if history else "month 2"
     changes = "".join(f'<li>after month {r["month"]}: {r["retrain"]["old_threshold"]:.3f} → '
                       f'<b>{r["retrain"]["new_threshold"]:.3f}</b></li>' for r in history) or "<li>none yet</li>"
     return f"""
-<div class="card">
-  <div class="card-title">Decision rules</div>
-  {rules}
-  <div class="muted small">on the share of a month's applications the model flags</div>
-</div>
-<div class="card">
-  <div class="card-title">Model threshold</div>
-  <div class="big">{threshold:.3f}</div>
-  <div class="muted small">An application is flagged when its score is at least this. Set on {set_on} so that
-  5% of legitimate applications are flagged.</div>
-  <div class="card-subtitle">Retrains: {len(history)}</div>
-  <ul class="history">{changes}</ul>
+<div class="side">
+  <div class="card">
+    <div class="card-title">Decision rules</div>
+    {rules}
+    <div class="muted small">Rule of thumb: PSI under 0.1 is stable, over 0.25 a large shift.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Model</div>
+    <div class="model-line"><b>{MODEL_NAME}</b>, trained on {trained_on}</div>
+    <div class="model-line">reference month: <b>{reference}</b></div>
+    <div class="model-line">threshold: <span class="mid">{threshold:.3f}</span></div>
+    <div class="muted small">flags 5% of the reference month's legitimate applications</div>
+    <div class="card-subtitle">Retrains: {len(history)}</div>
+    <ul class="history">{changes}</ul>
+  </div>
 </div>"""
 
 
@@ -271,16 +320,17 @@ def state_html(timeline, upto: int, phase: str) -> str:
     if rec["retrain"] and phase in ("retraining", "retrained"):
         rt = rec["retrain"]
         if phase == "retraining":
-            event = (f'<div class="event"><b>Retraining</b> the tree on {rt["trained_on"]} '
-                     f'({rt["rows"]:,} applications), then choosing a new threshold on month {m}…</div>')
+            event = (f'<div class="event"><b>Retraining</b> the {MODEL_NAME} on {rt["trained_on"]} '
+                     f'({rt["rows"]:,} applications). Month {m} will become the reference…</div>')
         else:
             event = (f'<div class="event"><b>Retrained</b> on {rt["trained_on"]} ({rt["rows"]:,} applications). '
-                     f'New threshold chosen on month {m}: <b>{rt["old_threshold"]:.3f} → {rt["new_threshold"]:.3f}</b>. '
-                     f'With it, month {m} flags {rt["score_after"]:.1%} instead of {rec["score"]:.1%}.</div>')
+                     f'Month {m} is the new reference, and the threshold chosen on it moves '
+                     f'<b>{rt["old_threshold"]:.3f} → {rt["new_threshold"]:.3f}</b>. '
+                     f'Against itself, month {m} now has PSI {rt["score_after"]:.3f}.</div>')
     frozen = ""
     if rec["model_version"] > 0:
-        frozen = (f'<div class="muted small">Without any retraining, month {m} would flag {rec["frozen_score"]:.1%} '
-                  f'(<b>{rec["frozen_decision"]}</b>).</div>')
+        frozen = (f'<div class="muted small">Without any retraining, month {m} would have PSI '
+                  f'{rec["frozen_score"]:.3f} against month 2 (<b>{rec["frozen_decision"]}</b>).</div>')
     return f"""
 <div class="state">
   <div class="badge" style="background:{background}">
@@ -289,7 +339,7 @@ def state_html(timeline, upto: int, phase: str) -> str:
   </div>
   <div class="detail">
     <div class="card-title">Month {m} · {month_role(m)}</div>
-    <div class="big">{rec["score"]:.1%} <span class="muted unit">of applications flagged</span></div>
+    <div class="big">PSI {rec["score"]:.3f} <span class="muted unit">against month {rec["reference_month"]}</span></div>
     <ul class="reasons">{reasons}</ul>
     {event}{frozen}
   </div>
@@ -322,14 +372,14 @@ def missing_mask(col: str, v: pd.Series) -> pd.Series:
 def distribution_figure(col: str, month: str, compare: str):
     months = base_model()["months"]
     sel = [int(month)] + ([int(compare)] if compare not in (None, "", "none") and int(compare) != int(month) else [])
-    data = {m: months[m] for m in sel}
-    values = pd.concat([data[m][col] for m in sel])
+    data_by_month = {m: months[m] for m in sel}
+    values = pd.concat([data_by_month[m][col] for m in sel])
     present = values[~missing_mask(col, values)]
     categorical = not pd.api.types.is_numeric_dtype(values) or present.nunique() <= 12
 
     titles = []
     for m in sel:
-        y = data[m]["fraud_bool"]
+        y = data_by_month[m]["fraud_bool"]
         titles.append(f"<b>Month {m}</b> · {month_role(m)}   "
                       f"<span style='color:{MUTED}'>{int((y == 0).sum()):,} legitimate · {int((y == 1).sum()):,} fraud</span>")
     fig = make_subplots(rows=1, cols=len(sel), shared_yaxes=True, subplot_titles=titles, horizontal_spacing=0.06)
@@ -345,8 +395,9 @@ def distribution_figure(col: str, month: str, compare: str):
 
     notes = []
     for i, m in enumerate(sel, start=1):
+        rows = data_by_month[m]
         for name, flag, color in [("legitimate", 0, LEGIT), ("fraud", 1, FRAUD)]:
-            v = data[m].loc[data[m]["fraud_bool"] == flag, col]
+            v = rows.loc[rows["fraud_bool"] == flag, col]
             miss = missing_mask(col, v)
             if miss.any():
                 notes.append(f"month {m} {name}: {miss.mean():.0%} missing")
@@ -359,22 +410,18 @@ def distribution_figure(col: str, month: str, compare: str):
                             hovertemplate=f"{col} = %{{x}}<br>%{{y:.1%}} of {name}<extra>month {m}</extra>")
             else:
                 counts, _ = np.histogram(np.clip(v, lo, hi), bins=edges)
-                fig.add_bar(x=centers, y=counts / n, width=width, opacity=0.55, **common,
+                fig.add_bar(x=centers, y=counts / n, width=width, opacity=0.6, **common,
                             hovertemplate=f"{col} ≈ %{{x:.3g}}<br>%{{y:.1%}} of {name}<extra>month {m}</extra>")
 
-    fig.update_layout(
-        barmode="group" if categorical else "overlay", bargap=0.15 if categorical else 0.02,
-        height=380, margin=dict(l=56, r=24, t=70, b=56), plot_bgcolor="white", paper_bgcolor="white",
-        font=dict(family=FONT, color="#344054", size=13),
-        legend=dict(orientation="h", x=1, xanchor="right", y=1.2),
-        hoverlabel=dict(bgcolor="white", font=dict(family=FONT, size=12)),
-    )
-    for a in fig.layout.annotations:   # subplot titles: left-aligned, smaller
+    dark_layout(fig, 380, barmode="group" if categorical else "overlay", bargap=0.15 if categorical else 0.02,
+                margin=dict(l=60, r=24, t=70, b=56),
+                legend=dict(orientation="h", x=1, xanchor="right", y=1.2, font=dict(color=TEXT)))
+    for a in fig.layout.annotations:   # subplot titles: left-aligned
         a.update(font=dict(size=13, color=INK), x=a.x - (0.5 / len(sel)) + 0.005, xanchor="left")
     fig.update_yaxes(tickformat=".0%", gridcolor=GRID, zeroline=False)
-    fig.update_yaxes(title_text="share of the group", row=1, col=1)
+    fig.update_yaxes(title_text="share of the group", title_font=dict(color=MUTED), row=1, col=1)
     fig.update_xaxes(title_text=col.replace("_", " ") + ("" if not notes else "   (missing values left out)"),
-                     showgrid=False, type="category" if categorical else "linear")
+                     title_font=dict(color=MUTED), showgrid=False, type="category" if categorical else "linear")
     return fig, (" · ".join(notes) if notes else "")
 
 
@@ -400,7 +447,7 @@ def play(col, compare):
     """The slideshow. Yields one page state per step; the slider unlocks at the end."""
     locked = gr.Slider(interactive=False)
     yield (None, "", message_html("Loading", "Reading the applications and scoring the months. "
-                                  "The first run can take a minute; later runs use a cache."),
+                                  "The first run can take a few minutes; later runs use a cache."),
            None, "", locked, gr.Dropdown())
     try:
         timeline = simulate()
@@ -424,64 +471,72 @@ def go_to(m, col, compare):
 
 
 CSS = """
-.gradio-container {max-width: 1220px !important; margin: 0 auto !important; font-family: %(font)s;}
+.gradio-container {max-width: 1240px !important; margin: 0 auto !important; font-family: %(font)s;}
 #hero h1 {font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; margin: 0.3rem 0 0.2rem;}
-#hero p {color: #475467; font-size: 1.02rem; max-width: 900px;}
-.card {background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 16px 18px; margin-bottom: 12px;
-       box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);}
-.card-title {font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #667085; font-weight: 700;
-             margin-bottom: 10px;}
-.card-subtitle {font-weight: 700; margin-top: 12px; color: #344054;}
+#hero p {color: var(--body-text-color-subdued); font-size: 1.02rem; max-width: 920px;}
+.card {background: var(--block-background-fill); border: 1px solid var(--border-color-primary); border-radius: 14px;
+       padding: 16px 18px;}
+.card-title {font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--body-text-color-subdued);
+             font-weight: 700; margin-bottom: 10px;}
+.card-subtitle {font-weight: 700; margin-top: 12px;}
 .rule {display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; margin: 2px 0;}
-.rule.active {background: #f2f4f7; box-shadow: inset 0 0 0 1px #d0d5dd;}
+.rule.active {background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--border-color-primary);}
 .rule .dot {width: 12px; height: 12px; border-radius: 50%%; flex: none;}
-.rule .name {font-weight: 700; width: 62px; color: #101828;}
-.rule .range {color: #475467; font-variant-numeric: tabular-nums;}
-.big {font-size: 2rem; font-weight: 800; color: #101828; font-variant-numeric: tabular-nums; line-height: 1.15;}
+.rule .name {font-weight: 700; width: 62px;}
+.rule .range {color: var(--body-text-color-subdued); font-variant-numeric: tabular-nums;}
+.model-line {margin-bottom: 4px;}
+.mid {font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums;}
+.big {font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 8px;}
 .big .unit {font-size: 1rem; font-weight: 500;}
-.muted {color: #667085;}
-.small {font-size: 0.85rem; margin-top: 6px;}
-.history {margin: 6px 0 0 1.1em; padding: 0; color: #344054; font-variant-numeric: tabular-nums;}
-.state {display: flex; gap: 20px; align-items: stretch; background: #fff; border: 1px solid #e4e7ec;
-        border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);}
+.muted {color: var(--body-text-color-subdued);}
+.small {font-size: 0.84rem; margin-top: 6px; line-height: 1.4;}
+.history {margin: 6px 0 0 1.1em; padding: 0; font-variant-numeric: tabular-nums;}
+.state {display: flex; gap: 20px; align-items: stretch; background: var(--block-background-fill);
+        border: 1px solid var(--border-color-primary); border-radius: 14px; padding: 16px;}
 .badge {min-width: 230px; max-width: 260px; border-radius: 12px; padding: 18px 20px; display: flex;
         flex-direction: column; justify-content: center;}
 .badge .word {font-size: 2.1rem; font-weight: 800 !important; letter-spacing: 0.06em; line-height: 1;}
 .badge .meaning {font-size: 0.92rem; margin-top: 8px; line-height: 1.35;}
 .detail {flex: 1;}
-.reasons {margin: 8px 0 0 1.1em; padding: 0; color: #344054;}
-.event {margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: #eef4fc; color: #1e3a5f;
-        border-left: 4px solid #2a78d6;}
-#controls {align-items: center;}
+.reasons {margin: 8px 0 0 1.1em; padding: 0;}
+.event {margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(57, 135, 229, 0.14);
+        border-left: 4px solid #3987e5;}
+
+/* The two cards beside the chart share the chart's height. */
+#chart-row {align-items: stretch;}
+#side-col > div, #side-col .html-container, #side-col .prose {height: 100%%;}   /* the row stretches #side-col */
+.side {height: 100%%; display: flex; flex-direction: column; gap: 12px;}
+.side .card {flex: 1 1 auto; margin: 0;}
 """ % {"font": FONT}
 
-# Gradio's dark mode would fight the white charts, so the page always opens in light mode.
-FORCE_LIGHT = """() => {
+# The charts are drawn for a dark page, so the page always opens in dark mode.
+FORCE_DARK = """() => {
   const url = new URL(window.location);
-  if (url.searchParams.get('__theme') !== 'light') {
-    url.searchParams.set('__theme', 'light');
+  if (url.searchParams.get('__theme') !== 'dark') {
+    url.searchParams.set('__theme', 'dark');
     window.location.href = url.href;
   }
 }"""
-THEME = gr.themes.Soft(primary_hue="blue", neutral_hue="slate")
-STYLE_KWARGS = {"theme": THEME, "css": CSS, "js": FORCE_LIGHT}
+THEME = gr.themes.Soft(primary_hue="blue", neutral_hue="zinc")
+STYLE_KWARGS = {"theme": THEME, "css": CSS, "js": FORCE_DARK}
 STYLE_IN_LAUNCH = all(k in inspect.signature(gr.Blocks.launch).parameters for k in STYLE_KWARGS)   # Gradio 6+
 
 with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH else STYLE_KWARGS)) as demo:
     gr.Markdown(
         "# Is the fraud model going stale?\n"
-        "A decision tree trained on months 0-1 of bank account applications flags the riskiest ones. Its threshold "
-        "was set on month 2, where it flags 5% of legitimate applications. Each month the monitor measures the share "
-        "of applications the model flags. When that share climbs, the applications no longer look like the ones the "
-        "model learned from: the monitor raises an **alert**, and past a second level it **retrains** the model.",
+        f"A {MODEL_NAME} trained on months 0-1 of bank account applications scores how risky each one is. "
+        "Month 2 is its reference: each month, the monitor compares the model's scores with the reference month's "
+        "using the **population stability index (PSI)**. When the scores drift, the applications no longer look "
+        "like the ones the model learned from: the monitor raises an **alert**, and past a second level it "
+        "**retrains** the model.",
         elem_id="hero")
     with gr.Row(elem_id="controls"):
         replay = gr.Button("▶  Play the months", variant="primary", scale=0, min_width=200)
         slider = gr.Slider(0, 7, value=0, step=1, label="Month (unlocks when the slideshow ends)", interactive=False, scale=1)
-    with gr.Row(equal_height=False):
+    with gr.Row(equal_height=True, elem_id="chart-row"):
         with gr.Column(scale=3):
             timeline_plot = gr.Plot(show_label=False)
-        with gr.Column(scale=1, min_width=260):
+        with gr.Column(scale=1, min_width=280, elem_id="side-col"):
             rules = gr.HTML()
     state = gr.HTML()
 
