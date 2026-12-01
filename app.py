@@ -18,8 +18,12 @@ decision, a chart compares legitimate and fraudulent applications on any column,
 month or two.
 
 Decisions and levels come from predict() and models/thresholds.json, so new levels show
-up here without editing this file. The first run scores every month and caches the result
-in data/, so later starts are quick.
+up here without editing this file. Each model's run is saved in models/timelines/ and
+committed, so the page starts without simulating anything:
+
+    python app.py --precompute                 # after retraining a model or changing the monitor
+
+A saved run that no longer matches its model or the monitor code is redone on first use.
 """
 
 from __future__ import annotations
@@ -112,14 +116,14 @@ def fitted_model(state: dict):
 
 
 def levels(name: str = DEFAULT_MODEL) -> dict:
-    """The alert and retrain levels on the PSI, when thresholds.json has them (None means never)."""
-    t = base_model(name)["thresholds"]
+    """The alert and retrain levels on the PSI, when the thresholds have them (None means never)."""
+    t = thresholds(name)
     return {k: float(t[k]) for k in ("alert", "retrain") if isinstance(t.get(k), (int, float))}
 
 
 def flag_levels(name: str = DEFAULT_MODEL) -> dict:
     """The alert and retrain levels on the flag rate, and the validation flag rate."""
-    t = base_model(name)["thresholds"]
+    t = thresholds(name)
     return {k: t.get(k) for k in ("flag_alert", "flag_retrain", "base_flag_rate")}
 
 
@@ -138,18 +142,19 @@ def retrain(state: dict, month: int):
     return new_state, {"rows": len(fit_rows), "seconds": round(time.time() - start, 1), "threshold": threshold}
 
 
-def _cache_path(name: str):
-    """The cache is only reused for the same model, levels, monitor code and data file."""
+TIMELINES_DIR = config.MODELS_DIR / "timelines"
+# What a saved run depends on, besides the model file. Base.csv isn't in the list: it is a fixed public file.
+SOURCES = ("models/thresholds.json", "src/predict.py", "src/monitor.py", "src/features.py", "src/decision.py",
+           "src/models.py")
+
+
+def source_key(name: str) -> str:
+    """Fingerprint of the model file, thresholds.json and the code that scores and decides. Line endings are
+    normalised so that a Windows checkout and a Linux one (Colab) agree on it."""
     h = hashlib.sha256(f"{CACHE_VERSION}|{name}|{DEFAULT_MODEL}".encode())
-    for path in (config.MODELS_DIR / "thresholds.json", config.MODELS_DIR / f"{name}.joblib",
-                 config.ROOT / "src" / "predict.py", config.ROOT / "src" / "monitor.py",
-                 config.ROOT / "src" / "features.py", config.ROOT / "src" / "decision.py",
-                 config.ROOT / "src" / "models.py"):
-        h.update(path.read_bytes())
-    base_csv = data._find_local(data._dataset_dir(None, "baf"), "Base.csv")
-    if base_csv is not None:
-        h.update(f"{base_csv.resolve()}|{base_csv.stat().st_size}|{base_csv.stat().st_mtime_ns}".encode())
-    return config.ROOT / "data" / f"demo_timeline_{name}_{h.hexdigest()[:12]}.json"
+    for path in [config.MODELS_DIR / f"{name}.joblib"] + [config.ROOT / p for p in SOURCES]:
+        h.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:16]
 
 
 def recall_at_5(model, rows) -> float:
@@ -159,12 +164,32 @@ def recall_at_5(model, rows) -> float:
 
 
 @functools.lru_cache(maxsize=None)
-def simulate(name: str = DEFAULT_MODEL) -> list[dict]:
-    """One record per month: what predict() said, and the retrain that followed, if any."""
-    cache = _cache_path(name)
-    if cache.exists():
-        return json.loads(cache.read_text())
+def saved_run(name: str = DEFAULT_MODEL) -> dict:
+    """{"key", "thresholds", "timeline"} for one model. Read from models/timelines/<name>.json when it
+    matches the current model and code (no data needed then); otherwise simulated, which needs Base.csv
+    and takes a minute or so, and saved there. `python app.py --precompute` does every model at once."""
+    path, key = TIMELINES_DIR / f"{name}.json", source_key(name)
+    if path.exists():
+        run = json.loads(path.read_text(encoding="utf-8"))
+        if run.get("key") == key:
+            return run
+    run = {"key": key, "thresholds": base_model(name)["thresholds"], "timeline": _simulate(name)}
+    TIMELINES_DIR.mkdir(exist_ok=True)
+    path.write_text(json.dumps(run, indent=1, default=float), encoding="utf-8")
+    return run
 
+
+def simulate(name: str = DEFAULT_MODEL) -> list[dict]:
+    return saved_run(name)["timeline"]
+
+
+def thresholds(name: str = DEFAULT_MODEL) -> dict:
+    """The cutoff and levels the run used: thresholds.json for the default model, decision.calibrate for the others."""
+    return saved_run(name)["thresholds"]
+
+
+def _simulate(name: str) -> list[dict]:
+    """One record per month: what predict() said, and the retrain that followed, if any."""
     base = base_model(name)
     state, version, timeline = base, 0, []
     threshold = float(base["thresholds"]["threshold"])
@@ -191,10 +216,21 @@ def simulate(name: str = DEFAULT_MODEL) -> list[dict]:
             state, threshold = new_state, info["threshold"]
             reference_month, trained_on = m, f"months 0-{m - 1}"
         timeline.append(rec)
-
-    cache.parent.mkdir(exist_ok=True)
-    cache.write_text(json.dumps(timeline, indent=1))
     return timeline
+
+
+def precompute():
+    """Save the run of every model in models/, so the page never has to simulate on start-up.
+    Runs that already match the current model and code are kept. Rerun after retraining a model,
+    changing thresholds.json or the monitor code, then commit models/timelines/."""
+    for name in AVAILABLE:
+        start = time.time()
+        try:
+            saved_run(name)
+        except Exception as e:   # e.g. xgboost not installed on this machine
+            print(f"{name}: failed, {type(e).__name__}: {e}")
+            continue
+        print(f"{name}: {TIMELINES_DIR / (name + '.json')} ({time.time() - start:.0f} s)")
 
 
 def frames(timeline):
@@ -531,8 +567,8 @@ def render(timeline, upto, phase, compare, col, name=DEFAULT_MODEL):
 def play(col, compare, name=DEFAULT_MODEL):
     """The slideshow. Yields one page state per step; the slider unlocks at the end."""
     locked = gr.Slider(interactive=False)
-    yield (None, "", message_html("Loading", f"Scoring the months with the {html.escape(label(name))}. "
-                                  "The first run of a model can take a few minutes; later runs use a cache."),
+    yield (None, "", message_html("Loading", f"Loading the months scored with the {html.escape(label(name))}. "
+                                  "If its saved run is out of date, it is redone now, which takes a minute or so."),
            None, "", locked, gr.Dropdown())
     try:
         timeline = simulate(name)
@@ -626,8 +662,8 @@ def comparison_html(timelines: dict, failed: dict) -> str:
 
 
 def compare_models():
-    yield None, message_html("Comparing", "Scoring every saved model through the monitor. "
-                             "The first run retrains some of them and can take several minutes; later runs use a cache.")
+    yield None, message_html("Comparing", "Loading every model's saved run. Any that is out of date is "
+                             "redone now, which takes a minute or so per model.")
     timelines, failed = {}, {}
     for name in AVAILABLE:
         try:
@@ -758,4 +794,7 @@ if STYLE_IN_LAUNCH:   # so that app.demo.launch(share=True) from Colab gets the 
 
 if __name__ == "__main__":
     import sys
-    demo.launch(share="google.colab" in sys.modules)
+    if "--precompute" in sys.argv:
+        precompute()
+    else:
+        demo.launch(share="google.colab" in sys.modules)
