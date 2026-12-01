@@ -10,13 +10,16 @@ everything here small: GitHub refuses files over 100 MB.
 | `logreg_splines.joblib` | logistic regression on spline curves of each continuous column, `C=1.0` |
 | `xgboost.joblib` | **the deployed model** (`MODEL_FILE` in `src/predict.py`): `max_depth=3`, 365 trees, `lr=0.05` |
 | `thresholds.json` | XGBoost's 5% FPR cutoff on month 2, and the alert and retrain levels `predict()` uses, chosen on months 0-2 only by `decision.choose_thresholds()` |
-| `timelines/<model>.json` | the demo's saved run for each model: every month's decision, the retrains, and the levels used. Made by `python app.py --precompute` |
+| `demo/<model>.json` | the demo's saved run for each model: every month's decision, the retrains, and the levels used |
+| `demo/distributions.json` | the bars of the demo's distribution chart, for every column, month and group |
 
-The demo (`app.py`) reads `timelines/` so its page starts without simulating anything.
-Each file stores a fingerprint of its model file, `thresholds.json` and the monitor code in
-`src/`. If one of those changes, the app redoes that run on first use (about a minute).
-So after retraining a model or changing the monitor, run `python app.py --precompute` and
-commit `timelines/` along with the model.
+Everything the demo page (`app.py`) draws is read from `demo/`. The page never scores,
+retrains or opens Base.csv, so it starts in seconds and runs without the dataset.
+`python app.py --precompute` writes the folder (it needs Base.csv). It keeps a run that
+still matches its model file, `thresholds.json` and the monitor code in `src/`, and redoes
+any other; `--force` redoes them all. After retraining a model or changing the monitor, run
+it and commit `demo/` along with the model. If you forget, the page still shows the old run
+and prints a warning in the console.
 
 All the models are sklearn pipelines (preprocessing and model together), trained
 on months 0 and 1 and saved with `joblib.dump` in the "Save the models (D2.6)"
