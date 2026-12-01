@@ -49,7 +49,7 @@ if config.require_track() != 10:
 
 MONTHS = list(range(8))
 FIRST_DEPLOYMENT_MONTH = 3
-CACHE_VERSION = "4"   # bump when the simulation below changes, so old caches are ignored
+CACHE_VERSION = "5"   # bump when the simulation below changes, so old caches are ignored
 MODEL_FILE = getattr(predict_module, "MODEL_FILE", "decision_tree.joblib")
 DEFAULT_MODEL = MODEL_FILE.removesuffix(".joblib")
 AVAILABLE = [DEFAULT_MODEL] + sorted(p.stem for p in config.MODELS_DIR.glob("*.joblib") if p.stem != DEFAULT_MODEL)
@@ -58,11 +58,12 @@ AVAILABLE = [DEFAULT_MODEL] + sorted(p.stem for p in config.MODELS_DIR.glob("*.j
 # are its fixed status steps, always shown next to the word they stand for.
 FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
 INK, TEXT, MUTED, GRID = "#f4f4f5", "#d4d4d8", "#a1a1aa", "#2e2e33"
-LEGIT, FRAUD, RETRAINED = "#3987e5", "#e66767", "#3987e5"
-# Per decision: (mark on the chart, text on the badge, badge background).
-STYLE = {"keep": ("#0ca30c", "#7ee07e", "rgba(12, 163, 12, 0.16)"),
-         "alert": ("#fab219", "#fdd27a", "rgba(250, 178, 25, 0.16)"),
-         "retrain": ("#d03b3b", "#ff9d9d", "rgba(208, 59, 59, 0.20)")}
+LEGIT, FRAUD, RETRAINED = "#3987e5", "#e66767", "#6b97cf"
+# Per decision: (mark on the chart, text on the badge, badge background). The marks are toned
+# down from the palette's status steps so the chart doesn't shout.
+STYLE = {"keep": ("#5a9e68", "#7ee07e", "rgba(12, 163, 12, 0.16)"),
+         "alert": ("#c9a04c", "#fdd27a", "rgba(250, 178, 25, 0.16)"),
+         "retrain": ("#c25e5e", "#ff9d9d", "rgba(208, 59, 59, 0.20)")}
 NEUTRAL = ("#71717a", "#d4d4d8", "rgba(113, 113, 122, 0.2)")
 # One colour per model in the comparison: the reference palette's dark categorical slots, in order.
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"]
@@ -173,7 +174,8 @@ def simulate(name: str = DEFAULT_MODEL) -> list[dict]:
         frozen = out if version == 0 else predict(m, model=base)
         rec = {"month": m, "score": float(out["score"]), "flag_rate": float(out["flag_rate"]),
                "decision": out["decision"], "reasons": out["reasons"],
-               "frozen_score": float(frozen["score"]), "frozen_decision": frozen["decision"],
+               "frozen_score": float(frozen["score"]), "frozen_flag_rate": float(frozen["flag_rate"]),
+               "frozen_decision": frozen["decision"],
                "threshold": threshold, "reference_month": reference_month, "trained_on": trained_on,
                "model_version": version, "retrain": None,
                "recall": recall_at_5(fitted_model(state), state["months"][m]),
@@ -182,9 +184,10 @@ def simulate(name: str = DEFAULT_MODEL) -> list[dict]:
         if out["decision"] == "retrain" and m >= FIRST_DEPLOYMENT_MONTH:
             new_state, info = retrain(state, m)
             version += 1
+            after = predict(m, model=new_state)
             rec["retrain"] = {"trained_on": f"months 0-{m - 1}", "rows": info["rows"], "seconds": info["seconds"],
                               "old_threshold": threshold, "new_threshold": info["threshold"],
-                              "score_after": float(predict(m, model=new_state)["score"])}
+                              "score_after": float(after["score"]), "flag_after": float(after["flag_rate"])}
             state, threshold = new_state, info["threshold"]
             reference_month, trained_on = m, f"months 0-{m - 1}"
         timeline.append(rec)
@@ -214,7 +217,7 @@ def final_phase(rec) -> str:
 # The timeline chart and the panels beside and under it
 # ---------------------------------------------------------------------------
 
-CHART_HEIGHT = 480
+CHART_HEIGHT = 600
 
 
 def dark_layout(fig, height, **kwargs):
@@ -225,80 +228,130 @@ def dark_layout(fig, height, **kwargs):
         **kwargs)
 
 
+def signal_zone(value: float, alert, retrain) -> str:
+    """Which zone one signal is in on its own (None means that level is never reached)."""
+    if retrain is not None and value >= retrain:
+        return "retrain"
+    if alert is not None and value >= alert:
+        return "alert"
+    return "keep"
+
+
+def add_zones(fig, row: int, alert, retrain, ymax: float):
+    """Shade keep / alert / retrain for one signal and draw its levels."""
+    a = ymax if alert is None else alert
+    r = ymax if retrain is None else retrain
+    for y0, y1, d in [(0, a, "keep"), (a, r, "alert"), (r, ymax, "retrain")]:
+        if y1 > y0:
+            fig.add_hrect(y0=y0, y1=y1, fillcolor=STYLE[d][0], opacity=0.08, line_width=0, layer="below", row=row, col=1)
+    for level, d in ((retrain, "retrain"), (alert, "alert")):
+        if level is not None and not (d == "alert" and level == retrain):   # equal levels: one line
+            fig.add_hline(y=level, line=dict(color=STYLE[d][0], width=1, dash="dot"), layer="below", row=row, col=1)
+
+
 def timeline_figure(timeline, upto: int, phase: str, name: str = DEFAULT_MODEL):
-    lv = levels(name)
-    ymax = max([r["score"] for r in timeline] + [r["frozen_score"] for r in timeline]
-               + list(lv.values()) + [0.02]) * 1.25
+    """Two panels, one per signal, each with its own zones. Either signal past its retrain level
+    retrains, so a point is coloured by the zone it is in, and the decision is written under the month."""
+    lv, fl = levels(name), flag_levels(name)
     shown = [r for r in timeline if r["month"] <= upto]
     done = lambda r: r["retrain"] and (r["month"] < upto or phase == "retrained")
-    fig = go.Figure()
+    retrained_any = any(r["retrain"] for r in timeline)
 
-    # The decision zones, the same ones listed beside the chart.
-    if {"alert", "retrain"} <= lv.keys():
-        for y0, y1, name in [(0, lv["alert"], "keep"), (lv["alert"], lv["retrain"], "alert"), (lv["retrain"], ymax, "retrain")]:
-            fig.add_hrect(y0=y0, y1=y1, fillcolor=STYLE[name][0], opacity=0.09, line_width=0, layer="below")
-        for name in ("alert", "retrain"):
-            fig.add_hline(y=lv[name], line=dict(color=STYLE[name][0], width=1, dash="dot"), layer="below")
-    fig.add_vline(x=2.5, line=dict(color="#52525b", width=1, dash="dash"), layer="below")
-    fig.add_annotation(x=2.58, y=ymax, text="deployment →", showarrow=False, xanchor="left", yanchor="top",
-                       font=dict(size=11, color=MUTED))
+    psi_max = max([r["score"] for r in timeline] + [r["frozen_score"] for r in timeline]
+                  + list(lv.values()) + [0.02]) * 1.25
+    # Room above each retrained point for the bubble that explains it.
+    psi_max = max([psi_max] + [r["score"] * 1.9 for r in timeline if r["retrain"]])
+    flag_max = max([r["flag_rate"] for r in timeline] + [r["frozen_flag_rate"] for r in timeline]
+                   + [v for v in fl.values() if v is not None]) * 1.2
 
-    if any(r["retrain"] for r in timeline):
-        fig.add_scatter(x=[r["month"] for r in shown], y=[r["frozen_score"] for r in shown], mode="lines+markers",
-                        name="if never retrained", line=dict(color="#71717a", width=2, dash="dot"),
-                        marker=dict(size=6, color="#71717a"), cliponaxis=False,
-                        hovertemplate="Month %{x}, never retrained: PSI %{y:.3f}<extra></extra>")
+    panels = [  # row, value key, value after retraining, frozen key, alert, retrain, y max, axis format, name
+        (1, "score", "score_after", "frozen_score", lv.get("alert"), lv.get("retrain"), psi_max, ".3~f", "PSI"),
+        (2, "flag_rate", "flag_after", "frozen_flag_rate", fl["flag_alert"], fl["flag_retrain"], flag_max, ".0%",
+         "flag rate"),
+    ]
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.13, subplot_titles=(
+        "PSI: how far the model's scores have drifted from the reference month",
+        "Flag rate: share of the month's applications over the cutoff"))
 
-    xs, ys = [], []
-    for r in shown:
-        xs.append(r["month"]); ys.append(r["score"])
-        if done(r):
-            xs.append(r["month"]); ys.append(r["retrain"]["score_after"])
-    fig.add_scatter(x=xs, y=ys, mode="lines", line=dict(color="#a1a1aa", width=2.5), hoverinfo="skip",
-                    showlegend=False, cliponaxis=False)
+    for row, key, after_key, frozen_key, alert, retrain_level, ymax, fmt, signal in panels:
+        add_zones(fig, row, alert, retrain_level, ymax)
+        fig.add_vline(x=2.5, line=dict(color="#52525b", width=1, dash="dash"), layer="below", row=row, col=1)
+        value_fmt = "%{y:.3f}" if row == 1 else "%{y:.1%}"
 
-    fig.add_scatter(
-        x=[r["month"] for r in shown], y=[r["score"] for r in shown], mode="markers+text", cliponaxis=False,
-        text=[r["decision"] for r in shown], textposition="top center", textfont=dict(size=12, color=TEXT),
-        marker=dict(size=15, color=[STYLE.get(r["decision"], NEUTRAL)[0] for r in shown], line=dict(color="#18181b", width=2)),
-        customdata=[[r["decision"], r["reference_month"]] for r in shown], showlegend=False,
-        hovertemplate="Month %{x}: <b>%{customdata[0]}</b><br>PSI %{y:.3f} against month %{customdata[1]}<extra></extra>")
+        if retrained_any:
+            fig.add_scatter(x=[r["month"] for r in shown], y=[r[frozen_key] for r in shown], mode="lines+markers",
+                            name="if never retrained", legendgroup="frozen", showlegend=row == 1,
+                            line=dict(color="#63636b", width=1.5, dash="dot"), marker=dict(size=5, color="#63636b"),
+                            cliponaxis=False, row=row, col=1,
+                            hovertemplate=f"Month %{{x}}, never retrained: {signal} {value_fmt}<extra></extra>")
 
-    after = [r for r in shown if done(r)]
-    if after:
+        xs, ys = [], []
+        for r in shown:
+            xs.append(r["month"]); ys.append(r[key])
+            if done(r):
+                xs.append(r["month"]); ys.append(r["retrain"][after_key])
+        fig.add_scatter(x=xs, y=ys, mode="lines", line=dict(color="#8b8b94", width=2), hoverinfo="skip",
+                        showlegend=False, cliponaxis=False, row=row, col=1)
+
         fig.add_scatter(
-            x=[r["month"] for r in after], y=[r["retrain"]["score_after"] for r in after], mode="markers",
-            name="after retraining", cliponaxis=False,
-            marker=dict(size=13, color="#18181b", line=dict(color=RETRAINED, width=3)),
-            hovertemplate="Month %{x} after retraining: PSI %{y:.3f} (it is the new reference)<extra></extra>")
-    for r in after:
-        rt = r["retrain"]
-        fig.add_annotation(x=r["month"], y=rt["score_after"], ax=r["month"], ay=r["score"], xref="x", yref="y",
-                           axref="x", ayref="y", showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=2,
-                           arrowcolor=RETRAINED, text="", standoff=9, startstandoff=9)
-        fig.add_annotation(x=r["month"], y=(r["score"] + rt["score_after"]) / 2, xshift=12, xanchor="left",
-                           showarrow=False, align="left", font=dict(size=11, color=TEXT),
-                           text=f"<b>retrained</b><br>new reference: month {r['month']}<br>"
-                                f"threshold {rt['old_threshold']:.3f} → {rt['new_threshold']:.3f}")
+            x=[r["month"] for r in shown], y=[r[key] for r in shown], mode="markers", cliponaxis=False,
+            marker=dict(size=10, color=[STYLE[signal_zone(r[key], alert, retrain_level)][0] for r in shown]),
+            customdata=[[r["decision"], r["reference_month"], signal_zone(r[key], alert, retrain_level)] for r in shown],
+            showlegend=False, row=row, col=1,
+            hovertemplate=(f"Month %{{x}}: {signal} {value_fmt} (%{{customdata[2]}} on its own)<br>"
+                           "decision: <b>%{customdata[0]}</b> · reference month %{customdata[1]}<extra></extra>"))
 
-    cur = shown[-1]
-    cur_y = cur["retrain"]["score_after"] if phase == "retrained" and cur["retrain"] else cur["score"]
-    fig.add_scatter(x=[upto], y=[cur_y], mode="markers", hoverinfo="skip", showlegend=False, cliponaxis=False,
-                    marker=dict(size=32, color="rgba(0,0,0,0)", line=dict(color=INK, width=2)))
+        after = [r for r in shown if done(r)]
+        if after:
+            fig.add_scatter(
+                x=[r["month"] for r in after], y=[r["retrain"][after_key] for r in after], mode="markers",
+                name="after retraining", legendgroup="after", showlegend=row == 1, cliponaxis=False, row=row, col=1,
+                marker=dict(size=9, color="#18181b", line=dict(color=RETRAINED, width=2)),
+                hovertemplate=f"Month %{{x}} after retraining: {signal} {value_fmt} (it is the new reference)<extra></extra>")
+        for r in after:
+            axis = "" if row == 1 else str(row)
+            fig.add_annotation(x=r["month"], y=r["retrain"][after_key], ax=r["month"], ay=r[key], axref=f"x{axis}",
+                               ayref=f"y{axis}", showarrow=True, arrowhead=2, arrowsize=1.1,
+                               arrowwidth=1.5, arrowcolor=RETRAINED, text="", standoff=7, startstandoff=7, row=row, col=1)
+
+        cur = shown[-1]
+        cur_y = cur["retrain"][after_key] if phase == "retrained" and cur["retrain"] else cur[key]
+        fig.add_scatter(x=[upto], y=[cur_y], mode="markers", hoverinfo="skip", showlegend=False, cliponaxis=False,
+                        marker=dict(size=24, color="rgba(0,0,0,0)", line=dict(color=INK, width=1.5)), row=row, col=1)
+
+        fig.update_yaxes(range=[0, ymax], tickformat=fmt, gridcolor=GRID, zeroline=False, fixedrange=True,
+                         title=dict(text=signal, font=dict(size=12, color=MUTED)), row=row, col=1)
+
+    # The retrain, explained in a bubble above the point that was retrained (PSI panel).
+    for r in shown:
+        if done(r):
+            rt = r["retrain"]
+            fig.add_annotation(
+                x=r["month"], y=r["score"], ax=0, ay=-46, showarrow=True, arrowhead=0, arrowwidth=1.2,
+                arrowcolor=RETRAINED, standoff=8, bgcolor="#1c2330", bordercolor=RETRAINED, borderwidth=1, borderpad=6,
+                align="left", font=dict(size=11, color=TEXT), yanchor="bottom", row=1, col=1,
+                text=f"<b>retrained</b> · new reference: month {r['month']}<br>"
+                     f"threshold {rt['old_threshold']:.3f} → {rt['new_threshold']:.3f}")
     if phase == "retraining":
-        fig.add_annotation(x=upto, y=cur["score"], xshift=22, xanchor="left", showarrow=False,
-                           font=dict(size=12, color=INK), text=f"<b>retraining</b> on {cur['retrain']['trained_on']}…")
+        fig.add_annotation(x=upto, y=shown[-1]["score"], xshift=18, xanchor="left",
+                           showarrow=False, font=dict(size=12, color=INK), row=1, col=1,
+                           text=f"<b>retraining</b> on {shown[-1]['retrain']['trained_on']}…")
+    fig.add_annotation(x=2.58, y=1, xref="x", yref="y domain", text="deployment →", showarrow=False,
+                       xanchor="left", yanchor="top", font=dict(size=11, color=MUTED))
 
+    ticks = []
+    for m in MONTHS:
+        t = f"<b>{m}</b><br><span style='font-size:11px;color:{MUTED}'>{month_role(m)}</span>"
+        if m <= upto:
+            d = timeline[m]["decision"]
+            t += f"<br><span style='font-size:11px;color:{STYLE.get(d, NEUTRAL)[0]}'><b>{d}</b></span>"
+        ticks.append(t)
     dark_layout(
-        fig, CHART_HEIGHT, margin=dict(l=60, r=24, t=52, b=64),
-        title=dict(text="How far the model's scores have drifted: PSI against the reference month",
-                   x=0.01, y=0.97, font=dict(size=15, color=INK)),
-        legend=dict(orientation="h", x=1, xanchor="right", y=1.07, font=dict(size=12, color=TEXT)),
-        xaxis=dict(range=[-0.5, 7.5], tickvals=MONTHS, showgrid=False, zeroline=False, fixedrange=True,
-                   ticktext=[f"<b>{m}</b><br><span style='font-size:11px;color:{MUTED}'>{month_role(m)}</span>" for m in MONTHS]),
-        yaxis=dict(range=[0, ymax], tickformat=".3~f", gridcolor=GRID, zeroline=False, fixedrange=True,
-                   title=dict(text="PSI", font=dict(size=12, color=MUTED))),
-    )
+        fig, CHART_HEIGHT, margin=dict(l=60, r=24, t=56, b=88),
+        legend=dict(orientation="h", x=1, xanchor="right", y=1.1, font=dict(size=12, color=TEXT)))
+    for a in fig.layout.annotations[:2]:   # the two panel titles: left-aligned
+        a.update(x=0, xanchor="left", font=dict(size=14, color=INK))
+    fig.update_xaxes(range=[-0.5, 7.5], tickvals=MONTHS, ticktext=ticks, showgrid=False, zeroline=False, fixedrange=True)
     return fig
 
 
@@ -517,7 +570,7 @@ def comparison_figure(timelines: dict):
         recs = [r for r in tl if r["month"] in shown]
         common = dict(name=label(name), legendgroup=name, mode="lines+markers", cliponaxis=False,
                       line=dict(color=color(name), width=2),
-                      marker=dict(color=color(name), size=8, line=dict(color="#18181b", width=2)))
+                      marker=dict(color=color(name), size=7))
         fig.add_scatter(x=shown, y=[r["recall"] for r in recs], row=1, col=1, **common,
                         customdata=[[r["decision"]] for r in recs],
                         hovertemplate=f"{label(name)}<br>month %{{x}}: recall %{{y:.1%}} · %{{customdata[0]}}<extra></extra>")
@@ -650,14 +703,14 @@ with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH
         "A model trained on months 0-1 of bank account applications scores how risky each one is "
         "(pick which model below). "
         "Month 2 is its reference: each month, the monitor compares the model's scores with the reference month's "
-        "using the **population stability index (PSI)**. When the scores drift, the applications no longer look "
-        "like the ones the model learned from: the monitor raises an **alert**, and past a second level it "
-        "**retrains** the model.",
+        "using the **population stability index (PSI)**, and counts the share of applications over the cutoff "
+        "(the **flag rate**). When either signal moves, the applications no longer look like the ones the model "
+        "learned from: the monitor raises an **alert**, and past a second level it **retrains** the model.",
         elem_id="hero")
     with gr.Row(elem_id="controls"):
         replay = gr.Button("▶  Play the months", variant="primary", scale=0, min_width=200)
         model_pick = gr.Dropdown([(label(n), n) for n in AVAILABLE], value=DEFAULT_MODEL, label="Model",
-                                 scale=0, min_width=240)
+                                 scale=0, min_width=300)
         slider = gr.Slider(0, 7, value=0, step=1, label="Month (unlocks when the slideshow ends)", interactive=False, scale=1)
     with gr.Row(equal_height=True, elem_id="chart-row"):
         with gr.Column(scale=3):

@@ -1,0 +1,6 @@
+system,recall_at_5fpr,recall_at_cutoff,fpr_at_cutoff,false_positives,caught,frauds,alerts,retrains,failing_months,total_cost,cost_per_month
+1. do nothing (all legitimate),0.0,0.0,0.0,0.0,0.0,7133.0,0.0,0.0,5.0,570000.0,114000.0
+2. existing rule (none on Track 10),,,,,,,,,,,
+"3. main model, single D2 threshold",0.5219192140510766,0.5984859105565681,0.07390219996374793,44033.0,4269.0,7133.0,0.0,0.0,2.0,228000.0,45600.0
+4. full decision layer (walk-forward levels),0.5238555464136301,0.48773307163886165,0.04762112555972529,28374.0,3479.0,7133.0,0.0,3.0,4.0,234000.0,46800.0
+"4b. decision layer, thresholds.json levels (chosen on test)",0.5268105969839205,0.5011916444693677,0.04968380136549474,29603.0,3575.0,7133.0,0.0,1.0,3.0,230000.0,46000.0
