@@ -17,13 +17,14 @@ model through the same monitor side by side. Under the
 decision, a chart compares legitimate and fraudulent applications on any column, in one
 month or two.
 
-Decisions and levels come from predict() and models/thresholds.json, so new levels show
-up here without editing this file. Each model's run is saved in models/timelines/ and
-committed, so the page starts without simulating anything:
+The page itself never scores, retrains or reads Base.csv: everything it draws is read from
+models/demo/ (one run per model, plus the distribution chart's bars), which is committed.
+That folder is written by
 
     python app.py --precompute                 # after retraining a model or changing the monitor
+    python app.py --precompute --force         # redo every run, even the up-to-date ones
 
-A saved run that no longer matches its model or the monitor code is redone on first use.
+Decisions and levels come from predict() and models/thresholds.json at precompute time.
 """
 
 from __future__ import annotations
@@ -142,7 +143,10 @@ def retrain(state: dict, month: int):
     return new_state, {"rows": len(fit_rows), "seconds": round(time.time() - start, 1), "threshold": threshold}
 
 
-TIMELINES_DIR = config.MODELS_DIR / "timelines"
+# Everything the page draws is read from here; only `python app.py --precompute` writes it.
+DEMO_DIR = config.MODELS_DIR / "demo"
+DISTRIBUTIONS_FILE = DEMO_DIR / "distributions.json"
+PRECOMPUTE_HINT = "Run <code>python app.py --precompute</code> once (it needs Base.csv in data/baf/), then commit models/demo/."
 # What a saved run depends on, besides the model file. Base.csv isn't in the list: it is a fixed public file.
 SOURCES = ("models/thresholds.json", "src/predict.py", "src/monitor.py", "src/features.py", "src/decision.py",
            "src/models.py")
@@ -163,19 +167,26 @@ def recall_at_5(model, rows) -> float:
     return float(metrics.recall_at_fpr(rows["fraud_bool"], monitor.score(model, rows), 0.05))
 
 
+def run_path(name: str):
+    return DEMO_DIR / f"{name}.json"
+
+
 @functools.lru_cache(maxsize=None)
 def saved_run(name: str = DEFAULT_MODEL) -> dict:
-    """{"key", "thresholds", "timeline"} for one model. Read from models/timelines/<name>.json when it
-    matches the current model and code (no data needed then); otherwise simulated, which needs Base.csv
-    and takes a minute or so, and saved there. `python app.py --precompute` does every model at once."""
-    path, key = TIMELINES_DIR / f"{name}.json", source_key(name)
-    if path.exists():
-        run = json.loads(path.read_text(encoding="utf-8"))
-        if run.get("key") == key:
-            return run
-    run = {"key": key, "thresholds": base_model(name)["thresholds"], "timeline": _simulate(name)}
-    TIMELINES_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps(run, indent=1, default=float), encoding="utf-8")
+    """{"key", "thresholds", "timeline"} for one model, read from models/demo/<name>.json. The page
+    never scores or retrains anything: if the file is missing it says to run --precompute, and if it
+    was made from an older model or older monitor code it is still shown, with a warning in the console."""
+    path = run_path(name)
+    if not path.exists():
+        raise FileNotFoundError(f"no saved run for {name} ({path.relative_to(config.ROOT).as_posix()})")
+    run = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        stale = run.get("key") != source_key(name)
+    except OSError:   # the .joblib isn't here: nothing to compare with, the saved run is all there is
+        stale = False
+    if stale:
+        print(f"[demo] models/demo/{name}.json was made from an older {name}.joblib, thresholds.json or monitor "
+              "code. Showing it anyway; run `python app.py --precompute` to update it.")
     return run
 
 
@@ -219,18 +230,28 @@ def _simulate(name: str) -> list[dict]:
     return timeline
 
 
-def precompute():
-    """Save the run of every model in models/, so the page never has to simulate on start-up.
-    Runs that already match the current model and code are kept. Rerun after retraining a model,
-    changing thresholds.json or the monitor code, then commit models/timelines/."""
+def precompute(force: bool = False):
+    """Write everything the page draws to models/demo/: one run per model (scored month by month,
+    retrained when predict() says so) and the distribution chart's bars. A run that still matches its
+    model and the monitor code is kept unless force=True. Rerun after retraining a model, changing
+    thresholds.json or the monitor code, then commit models/demo/."""
+    DEMO_DIR.mkdir(exist_ok=True)
     for name in AVAILABLE:
-        start = time.time()
+        path, start = run_path(name), time.time()
+        key = source_key(name)
+        if not force and path.exists() and json.loads(path.read_text(encoding="utf-8")).get("key") == key:
+            print(f"{name}: up to date")
+            continue
         try:
-            saved_run(name)
+            run = {"key": key, "thresholds": base_model(name)["thresholds"], "timeline": _simulate(name)}
         except Exception as e:   # e.g. xgboost not installed on this machine
             print(f"{name}: failed, {type(e).__name__}: {e}")
             continue
-        print(f"{name}: {TIMELINES_DIR / (name + '.json')} ({time.time() - start:.0f} s)")
+        path.write_text(json.dumps(run, indent=1, default=float), encoding="utf-8")
+        print(f"{name}: wrote {path.relative_to(config.ROOT).as_posix()} ({time.time() - start:.0f} s)")
+    start = time.time()
+    DISTRIBUTIONS_FILE.write_text(json.dumps(compute_distributions(), separators=(",", ":")), encoding="utf-8")
+    print(f"distributions: wrote {DISTRIBUTIONS_FILE.relative_to(config.ROOT).as_posix()} ({time.time() - start:.0f} s)")
 
 
 def frames(timeline):
@@ -491,48 +512,86 @@ def missing_mask(col: str, v: pd.Series) -> pd.Series:
     return v.isna()
 
 
+GROUPS = [("legitimate", 0, LEGIT), ("fraud", 1, FRAUD)]
+
+
+def compute_distributions() -> dict:
+    """The distribution chart's bars for every column, month and group, for --precompute. Each bar is a
+    share of that group's non-missing values that month. A column with 12 values or fewer is drawn as
+    categories; any other is cut into 30 bins, the same bins in every month (0.5-99.5th percentile of all
+    months, the rest clipped into the end bins), so two months compare bar for bar."""
+    months = _default_state()["months"]
+    out = {"counts": {str(m): {g: int((months[m]["fraud_bool"] == flag).sum()) for g, flag, _ in GROUPS}
+                      for m in MONTHS},
+           "columns": {}}
+    for col in COLUMNS:
+        values = pd.concat([months[m][col] for m in MONTHS])
+        present = values[~missing_mask(col, values)]
+        entry = {"months": {}}
+        if not pd.api.types.is_numeric_dtype(values) or present.nunique() <= 12:
+            cats = (sorted(present.unique()) if pd.api.types.is_numeric_dtype(values)
+                    else present.value_counts().index.tolist())
+            entry.update(kind="categorical", labels=[
+                str(int(c)) if isinstance(c, (int, float, np.integer, np.floating)) and float(c).is_integer() else str(c)
+                for c in cats])
+        else:
+            lo, hi = np.percentile(present, [0.5, 99.5])
+            edges = np.linspace(lo, hi if hi > lo else lo + 1, 31)
+            entry.update(kind="numeric", edges=[float(f"{e:.6g}") for e in edges])
+        for m in MONTHS:
+            rows, groups = months[m], {}
+            for g, flag, _ in GROUPS:
+                v = rows.loc[rows["fraud_bool"] == flag, col]
+                miss = missing_mask(col, v)
+                v, n = v[~miss], max(int((~miss).sum()), 1)
+                if entry["kind"] == "categorical":
+                    counts = v.value_counts().reindex(cats, fill_value=0).to_numpy()
+                else:
+                    counts, _ = np.histogram(np.clip(v, lo, hi), bins=edges)
+                groups[g] = {"share": [round(float(c) / n, 6) for c in counts],
+                             "missing": round(float(miss.mean()) if len(miss) else 0.0, 6)}
+            entry["months"][str(m)] = groups
+        out["columns"][col] = entry
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def distributions() -> dict:
+    if not DISTRIBUTIONS_FILE.exists():
+        raise FileNotFoundError(f"{DISTRIBUTIONS_FILE.relative_to(config.ROOT).as_posix()} is missing")
+    return json.loads(DISTRIBUTIONS_FILE.read_text(encoding="utf-8"))
+
+
 def distribution_figure(col: str, month: str, compare: str):
-    months = base_model()["months"]
+    """Drawn from models/demo/distributions.json: no data is read here."""
+    dist = distributions()
+    entry = dist["columns"][col]
     sel = [int(month)] + ([int(compare)] if compare not in (None, "", "none") and int(compare) != int(month) else [])
-    data_by_month = {m: months[m] for m in sel}
-    values = pd.concat([data_by_month[m][col] for m in sel])
-    present = values[~missing_mask(col, values)]
-    categorical = not pd.api.types.is_numeric_dtype(values) or present.nunique() <= 12
+    categorical = entry["kind"] == "categorical"
 
     titles = []
     for m in sel:
-        y = data_by_month[m]["fraud_bool"]
+        n = dist["counts"][str(m)]
         titles.append(f"<b>Month {m}</b> · {month_role(m)}   "
-                      f"<span style='color:{MUTED}'>{int((y == 0).sum()):,} legitimate · {int((y == 1).sum()):,} fraud</span>")
+                      f"<span style='color:{MUTED}'>{n['legitimate']:,} legitimate · {n['fraud']:,} fraud</span>")
     fig = make_subplots(rows=1, cols=len(sel), shared_yaxes=True, subplot_titles=titles, horizontal_spacing=0.06)
 
-    if categorical:
-        cats = sorted(present.unique()) if pd.api.types.is_numeric_dtype(values) else present.value_counts().index.tolist()
-        labels = [str(int(c)) if isinstance(c, (int, float, np.integer, np.floating)) and float(c).is_integer() else str(c)
-                  for c in cats]
-    else:
-        lo, hi = np.percentile(present, [0.5, 99.5])
-        edges = np.linspace(lo, hi if hi > lo else lo + 1, 31)
+    if not categorical:
+        edges = np.array(entry["edges"])
         centers, width = (edges[:-1] + edges[1:]) / 2, edges[1] - edges[0]
 
     notes = []
     for i, m in enumerate(sel, start=1):
-        rows = data_by_month[m]
-        for name, flag, color in [("legitimate", 0, LEGIT), ("fraud", 1, FRAUD)]:
-            v = rows.loc[rows["fraud_bool"] == flag, col]
-            miss = missing_mask(col, v)
-            if miss.any():
-                notes.append(f"month {m} {name}: {miss.mean():.0%} missing")
-            v = v[~miss]
-            n = max(len(v), 1)
+        for name, _, color in GROUPS:
+            group = entry["months"][str(m)][name]
+            if group["missing"] > 0:
+                notes.append(f"month {m} {name}: {group['missing']:.0%} missing")
             common = dict(name=name, legendgroup=name, showlegend=i == 1, marker_color=color, row=1, col=i)
             if categorical:
-                share = v.value_counts().reindex(cats, fill_value=0) / n
-                fig.add_bar(x=labels, y=share.values, **common,
+                fig.add_bar(x=entry["labels"], y=group["share"], **common,
                             hovertemplate=f"{col} = %{{x}}<br>%{{y:.1%}} of {name}<extra>month {m}</extra>")
             else:
-                counts, _ = np.histogram(np.clip(v, lo, hi), bins=edges)
-                fig.add_bar(x=centers, y=counts / n, width=width, opacity=0.6, **common,
+                fig.add_bar(x=centers, y=group["share"], width=width, opacity=0.6, **common,
                             hovertemplate=f"{col} ≈ %{{x:.3g}}<br>%{{y:.1%}} of {name}<extra>month {m}</extra>")
 
     dark_layout(fig, 380, barmode="group" if categorical else "overlay", bargap=0.15 if categorical else 0.02,
@@ -551,7 +610,8 @@ def distribution_outputs(col, month, compare):
     try:
         fig, note = distribution_figure(col, month, compare)
     except Exception as e:   # keep the page up if one column can't be drawn
-        return None, f"Couldn't draw `{col}`: {type(e).__name__}: {e}"
+        hint = f" {PRECOMPUTE_HINT}" if isinstance(e, FileNotFoundError) else ""
+        return None, f"Couldn't draw `{col}`: {html.escape(f'{type(e).__name__}: {e}')}.{hint}"
     return fig, (f"<span class='muted small'>{note}</span>" if note else "")
 
 
@@ -568,15 +628,13 @@ def render(timeline, upto, phase, compare, col, name=DEFAULT_MODEL):
 def play(col, compare, name=DEFAULT_MODEL):
     """The slideshow. Yields one page state per step; the slider unlocks at the end."""
     locked = gr.Slider(interactive=False)
-    yield (None, "", message_html("Loading", f"Loading the months scored with the {html.escape(label(name))}. "
-                                  "If its saved run is out of date, it is redone now, which takes a minute or so."),
+    yield (None, "", message_html("Loading", f"Loading the saved run of the {html.escape(label(name))}."),
            None, "", locked, gr.Dropdown())
     try:
         timeline = simulate(name)
     except Exception as e:
-        hint = ("Base.csv isn't in data/baf/. Run <code>python -c \"from src import data; data.load_track10()\"</code> "
-                "once to download it." if isinstance(e, FileNotFoundError) else "")
-        yield (None, "", message_html("Couldn't score the months", f"{html.escape(f'{type(e).__name__}: {e}')}<br>{hint}"),
+        hint = PRECOMPUTE_HINT if isinstance(e, FileNotFoundError) else ""
+        yield (None, "", message_html("Couldn't load the months", f"{html.escape(f'{type(e).__name__}: {e}')}<br>{hint}"),
                None, "", locked, gr.Dropdown())
         return
     for m, phase in frames(timeline):
@@ -663,13 +721,12 @@ def comparison_html(timelines: dict, failed: dict) -> str:
 
 
 def compare_models():
-    yield None, message_html("Comparing", "Loading every model's saved run. Any that is out of date is "
-                             "redone now, which takes a minute or so per model.")
+    yield None, message_html("Comparing", "Loading every model's saved run.")
     timelines, failed = {}, {}
     for name in AVAILABLE:
         try:
             timelines[name] = simulate(name)
-        except Exception as e:   # e.g. xgboost not installed on this machine
+        except Exception as e:   # e.g. no saved run for it in models/demo/
             failed[name] = f"{type(e).__name__}: {e}"
     if not timelines:
         yield None, comparison_html({}, failed)
@@ -796,6 +853,6 @@ if STYLE_IN_LAUNCH:   # so that app.demo.launch(share=True) from Colab gets the 
 if __name__ == "__main__":
     import sys
     if "--precompute" in sys.argv:
-        precompute()
+        precompute(force="--force" in sys.argv)
     else:
         demo.launch(share="google.colab" in sys.modules)

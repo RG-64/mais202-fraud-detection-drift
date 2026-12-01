@@ -1039,3 +1039,27 @@ date,author,model,settings,split,metric,value,notes
 2026-12-01,George,"decision layer, thresholds.json levels (chosen on test)",model=logreg,test=months 3-7,false_positives,29603.0,D3 test comparison
 2026-12-01,George,"decision layer, thresholds.json levels (chosen on test)",model=logreg,test=months 3-7,retrains,1.0,D3 test comparison
 2026-12-01,George,"decision layer, thresholds.json levels (chosen on test)",model=logreg,test=months 3-7,total_cost,230000.0,D3 test comparison
+2026-12-01,George,do nothing (all legitimate),model=xgboost,test=months 3-7,recall_at_5fpr,0.0,D3 test comparison
+2026-12-01,George,do nothing (all legitimate),model=xgboost,test=months 3-7,recall_at_cutoff,0.0,D3 test comparison
+2026-12-01,George,do nothing (all legitimate),model=xgboost,test=months 3-7,fpr_at_cutoff,0.0,D3 test comparison
+2026-12-01,George,do nothing (all legitimate),model=xgboost,test=months 3-7,false_positives,0.0,D3 test comparison
+2026-12-01,George,do nothing (all legitimate),model=xgboost,test=months 3-7,retrains,0.0,D3 test comparison
+2026-12-01,George,do nothing (all legitimate),model=xgboost,test=months 3-7,total_cost,570000.0,D3 test comparison
+2026-12-01,George,"main model, single D2 threshold",model=xgboost,test=months 3-7,recall_at_5fpr,0.5492,D3 test comparison
+2026-12-01,George,"main model, single D2 threshold",model=xgboost,test=months 3-7,recall_at_cutoff,0.6279,D3 test comparison
+2026-12-01,George,"main model, single D2 threshold",model=xgboost,test=months 3-7,fpr_at_cutoff,0.0746,D3 test comparison
+2026-12-01,George,"main model, single D2 threshold",model=xgboost,test=months 3-7,false_positives,44451.0,D3 test comparison
+2026-12-01,George,"main model, single D2 threshold",model=xgboost,test=months 3-7,retrains,0.0,D3 test comparison
+2026-12-01,George,"main model, single D2 threshold",model=xgboost,test=months 3-7,total_cost,228000.0,D3 test comparison
+2026-12-01,George,full decision layer (thresholds.json levels),model=xgboost,test=months 3-7,recall_at_5fpr,0.5563,D3 test comparison
+2026-12-01,George,full decision layer (thresholds.json levels),model=xgboost,test=months 3-7,recall_at_cutoff,0.5282,D3 test comparison
+2026-12-01,George,full decision layer (thresholds.json levels),model=xgboost,test=months 3-7,fpr_at_cutoff,0.05,D3 test comparison
+2026-12-01,George,full decision layer (thresholds.json levels),model=xgboost,test=months 3-7,false_positives,29821.0,D3 test comparison
+2026-12-01,George,full decision layer (thresholds.json levels),model=xgboost,test=months 3-7,retrains,1.0,D3 test comparison
+2026-12-01,George,full decision layer (thresholds.json levels),model=xgboost,test=months 3-7,total_cost,231000.0,D3 test comparison
+2026-12-01,George,"decision layer, walk-forward levels",model=xgboost,test=months 3-7,recall_at_5fpr,0.5571,D3 test comparison
+2026-12-01,George,"decision layer, walk-forward levels",model=xgboost,test=months 3-7,recall_at_cutoff,0.5243,D3 test comparison
+2026-12-01,George,"decision layer, walk-forward levels",model=xgboost,test=months 3-7,fpr_at_cutoff,0.0489,D3 test comparison
+2026-12-01,George,"decision layer, walk-forward levels",model=xgboost,test=months 3-7,false_positives,29119.0,D3 test comparison
+2026-12-01,George,"decision layer, walk-forward levels",model=xgboost,test=months 3-7,retrains,3.0,D3 test comparison
+2026-12-01,George,"decision layer, walk-forward levels",model=xgboost,test=months 3-7,total_cost,234000.0,D3 test comparison
