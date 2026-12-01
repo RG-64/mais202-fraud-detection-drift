@@ -37,7 +37,9 @@ from src import data, features, models, monitor
 from src.decision import DECISIONS, decide
 
 REQUIRED_KEYS = ("score", "decision", "reasons")
-MODEL_FILE = "logreg.joblib"   # change to "decision_tree.joblib" as needed
+# The deployed model. After changing it, rerun decision.choose_thresholds(model, months, name)
+# so that models/thresholds.json matches it, then `python app.py --precompute`.
+MODEL_FILE = "xgboost.joblib"
 
 # The minimum each dict-shaped input has to carry. The loaders have the full
 # column lists; these are the ones a model can't do without.
@@ -107,7 +109,7 @@ def validate_output(track: int, out) -> dict:
 
 
 def load_model():
-    """Load whatever predict() needs: the trained tree from models/,
+    """Load whatever predict() needs: the model named by MODEL_FILE from models/,
     the threshold and alert levels from models/thresholds.json, and the
     applications of each month (Base.csv must already be in data/baf/)."""
     with open(config.MODELS_DIR / "thresholds.json") as f:

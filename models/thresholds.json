@@ -1,8 +1,13 @@
 {
- "threshold": 0.7964882512108553,
- "base_flag_rate": 0.05387687163725827,
- "alert": 0.1,
- "retrain": 0.25,
- "flag_alert": 0.08369559541244234,
- "flag_retrain": 0.08369559541244234
+ "model": "xgboost",
+ "threshold": 0.035727955400943756,
+ "base_flag_rate": 0.05436599770767782,
+ "alert": 0.014342900921716252,
+ "retrain": 0.02549849052749556,
+ "flag_alert": 0.06675703940020003,
+ "flag_retrain": 0.0791477160732667,
+ "chosen_on": "months 0-2 (train pool); labels of month 2 only",
+ "train_max_psi": 0.00637462263187389,
+ "valid_recall": 0.5492487479131887,
+ "valid_fraud_rate": 0.008745866154666044
 }

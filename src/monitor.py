@@ -49,7 +49,12 @@ def cutoff_for_flag_rate(scores, rate):
     return float(np.quantile(np.asarray(scores, dtype="float64"), 1 - rate))
 
 
-def label_check(y_true, scores, threshold, base_recall, max_fpr=0.075, max_recall_drop=0.05):
+# A month whose false-alarm rate goes above this is failing (the target is 5%).
+# decision.train_levels turns it into the flag-rate retrain level.
+FAILING_FPR = 0.075
+
+
+def label_check(y_true, scores, threshold, base_recall, max_fpr=FAILING_FPR, max_recall_drop=0.05):
     """The lagging check, once a month's labels have arrived.
 
     A month is failing if the cutoff lets through too many false alarms

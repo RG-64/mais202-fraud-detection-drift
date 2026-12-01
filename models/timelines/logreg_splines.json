@@ -1,5 +1,5 @@
 {
- "key": "3d153ea757631bc4",
+ "key": "2ae0ea6076a30a55",
  "thresholds": {
   "threshold": 0.7982608326134099,
   "base_flag_rate": 0.05432949576212412,
@@ -88,7 +88,7 @@
    "retrain": {
     "trained_on": "months 0-2",
     "rows": 397039,
-    "seconds": 20.2,
+    "seconds": 38.5,
     "old_threshold": 0.7982608326134099,
     "new_threshold": 0.8701105461555448,
     "score_after": 0.0,

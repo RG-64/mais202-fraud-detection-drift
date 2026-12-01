@@ -417,8 +417,9 @@ def rules_html(timeline, upto: int, phase: str, name: str = DEFAULT_MODEL) -> st
     <div class="card-title">Decision rules</div>
     {rules}
     <div class="muted small">Both signals need no labels. Flag rate: share of applications over the cutoff
-    (validation: {fmt(fl['base_flag_rate'], '.1%')}). PSI rule of thumb: under 0.1 stable, over 0.25 a large shift.
-    Levels chosen by cost on past months once their labels arrived.</div>
+    (validation: {fmt(fl['base_flag_rate'], '.1%')}). Levels chosen on the training months only: the flag rate
+    where false alarms would reach 6.25% (alert) and 7.5% (retrain); the PSI of a shift 1.5× (alert) and 2×
+    (retrain) the largest one seen between training months.</div>
   </div>
   <div class="card">
     <div class="card-title">Model</div>
@@ -656,7 +657,7 @@ def comparison_html(timelines: dict, failed: dict) -> str:
   </table></div>
   <div class="muted small">Recall is the share of fraud caught at a 5% false-alarm rate, measured with the labels in
   hindsight: it ranks the models but the monitor never sees it. Each model runs through the same monitor
-  (its own cutoff and levels, chosen by the same cost table) and retrains when it says so; circles on the
+  (its own cutoff and levels, chosen the same way on its training months) and retrains when it says so; circles on the
   chart mark those retrains.</div>{notes}
 </div>"""
 

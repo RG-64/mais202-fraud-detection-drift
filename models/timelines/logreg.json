@@ -1,27 +1,32 @@
 {
- "key": "9544903cde596040",
+ "key": "79443d2aee833c4b",
  "thresholds": {
-  "threshold": 0.7964882512108553,
-  "base_flag_rate": 0.05387687163725827,
-  "alert": 0.1,
-  "retrain": 0.25,
-  "flag_alert": 0.08369559541244234,
-  "flag_retrain": 0.08369559541244234
+  "model": "xgboost",
+  "threshold": 0.035727955400943756,
+  "base_flag_rate": 0.05436599770767782,
+  "alert": 0.014342900921716252,
+  "retrain": 0.02549849052749556,
+  "flag_alert": 0.06675703940020003,
+  "flag_retrain": 0.0791477160732667,
+  "chosen_on": "months 0-2 (train pool); labels of month 2 only",
+  "train_max_psi": 0.00637462263187389,
+  "valid_recall": 0.5492487479131887,
+  "valid_fraud_rate": 0.008745866154666044
  },
  "timeline": [
   {
    "month": 0,
    "score": 0.0035994774359558094,
-   "flag_rate": 0.05557233464210208,
-   "decision": "keep",
+   "flag_rate": 0.9215644820295983,
+   "decision": "retrain",
    "reasons": [
-    "flag rate 5.6% at cutoff 0.796 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.004 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 92.2% at cutoff 0.036 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.004 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.0035994774359558094,
-   "frozen_flag_rate": 0.05557233464210208,
-   "frozen_decision": "keep",
-   "threshold": 0.7964882512108553,
+   "frozen_flag_rate": 0.9215644820295983,
+   "frozen_decision": "retrain",
+   "threshold": 0.035727955400943756,
    "reference_month": 2,
    "trained_on": "months 0-1",
    "model_version": 0,
@@ -32,16 +37,16 @@
   {
    "month": 1,
    "score": 0.00037070534372054436,
-   "flag_rate": 0.05412944679517317,
-   "decision": "keep",
+   "flag_rate": 0.9308258893590347,
+   "decision": "retrain",
    "reasons": [
-    "flag rate 5.4% at cutoff 0.796 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.000 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 93.1% at cutoff 0.036 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.000 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.00037070534372054436,
-   "frozen_flag_rate": 0.05412944679517317,
-   "frozen_decision": "keep",
-   "threshold": 0.7964882512108553,
+   "frozen_flag_rate": 0.9308258893590347,
+   "frozen_decision": "retrain",
+   "threshold": 0.035727955400943756,
    "reference_month": 2,
    "trained_on": "months 0-1",
    "model_version": 0,
@@ -52,16 +57,16 @@
   {
    "month": 2,
    "score": 0.0,
-   "flag_rate": 0.05387687163725827,
-   "decision": "keep",
+   "flag_rate": 0.9303250863271012,
+   "decision": "retrain",
    "reasons": [
-    "flag rate 5.4% at cutoff 0.796 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.000 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 93.0% at cutoff 0.036 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.000 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.0,
-   "frozen_flag_rate": 0.05387687163725827,
-   "frozen_decision": "keep",
-   "threshold": 0.7964882512108553,
+   "frozen_flag_rate": 0.9303250863271012,
+   "frozen_decision": "retrain",
+   "threshold": 0.035727955400943756,
    "reference_month": 2,
    "trained_on": "months 0-1",
    "model_version": 0,
@@ -72,27 +77,27 @@
   {
    "month": 3,
    "score": 0.02498209282331074,
-   "flag_rate": 0.08797768590660943,
+   "flag_rate": 0.9276713308952139,
    "decision": "retrain",
    "reasons": [
-    "flag rate 8.8% at cutoff 0.796 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.025 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 92.8% at cutoff 0.036 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.025 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.02498209282331074,
-   "frozen_flag_rate": 0.08797768590660943,
+   "frozen_flag_rate": 0.9276713308952139,
    "frozen_decision": "retrain",
-   "threshold": 0.7964882512108553,
+   "threshold": 0.035727955400943756,
    "reference_month": 2,
    "trained_on": "months 0-1",
    "model_version": 0,
    "retrain": {
     "trained_on": "months 0-2",
     "rows": 397039,
-    "seconds": 5.4,
-    "old_threshold": 0.7964882512108553,
-    "new_threshold": 0.8644186659215626,
+    "seconds": 18.9,
+    "old_threshold": 0.035727955400943756,
+    "new_threshold": 0.8633890914211982,
     "score_after": 0.0,
-    "flag_after": 0.05387713997985901
+    "flag_after": 0.05436741400328616
    },
    "recall": 0.540948275862069,
    "frozen_recall": 0.540948275862069
@@ -100,16 +105,16 @@
   {
    "month": 4,
    "score": 0.00806659514284877,
-   "flag_rate": 0.05859457596854908,
+   "flag_rate": 0.05914277435371326,
    "decision": "keep",
    "reasons": [
-    "flag rate 5.9% at cutoff 0.864 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.008 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 5.9% at cutoff 0.863 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.008 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.048250406104440466,
-   "frozen_flag_rate": 0.09808835391687747,
+   "frozen_flag_rate": 0.9415385579249907,
    "frozen_decision": "retrain",
-   "threshold": 0.8644186659215626,
+   "threshold": 0.8633890914211982,
    "reference_month": 3,
    "trained_on": "months 0-2",
    "model_version": 1,
@@ -120,16 +125,16 @@
   {
    "month": 5,
    "score": 0.013840659597606074,
-   "flag_rate": 0.03584388592308273,
+   "flag_rate": 0.036279677849199235,
    "decision": "keep",
    "reasons": [
-    "flag rate 3.6% at cutoff 0.864 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.014 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 3.6% at cutoff 0.863 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.014 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.00681809838935117,
-   "frozen_flag_rate": 0.06459777243280843,
-   "frozen_decision": "keep",
-   "threshold": 0.8644186659215626,
+   "frozen_flag_rate": 0.9393997804279142,
+   "frozen_decision": "retrain",
+   "threshold": 0.8633890914211982,
    "reference_month": 3,
    "trained_on": "months 0-2",
    "model_version": 1,
@@ -140,16 +145,16 @@
   {
    "month": 6,
    "score": 0.00791923832627423,
-   "flag_rate": 0.04392241698099253,
+   "flag_rate": 0.044393905776199984,
    "decision": "keep",
    "reasons": [
-    "flag rate 4.4% at cutoff 0.864 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.008 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 4.4% at cutoff 0.863 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.008 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.026931577387329837,
-   "frozen_flag_rate": 0.07941350491827527,
-   "frozen_decision": "keep",
-   "threshold": 0.8644186659215626,
+   "frozen_flag_rate": 0.9445307299755935,
+   "frozen_decision": "retrain",
+   "threshold": 0.8633890914211982,
    "reference_month": 3,
    "trained_on": "months 0-2",
    "model_version": 1,
@@ -160,16 +165,16 @@
   {
    "month": 7,
    "score": 0.01507537983681308,
-   "flag_rate": 0.03499478537426556,
-   "decision": "keep",
+   "flag_rate": 0.035283913137759054,
+   "decision": "alert",
    "reasons": [
-    "flag rate 3.5% at cutoff 0.864 (validation 5.4%; alert at 8.4%, retrain at 8.4%)",
-    "PSI 0.015 against the reference month's scores (alert at 0.100, retrain at 0.250)"
+    "flag rate 3.5% at cutoff 0.863 (validation 5.4%; alert at 6.7%, retrain at 7.9%)",
+    "PSI 0.015 against the reference month's scores (alert at 0.014, retrain at 0.025)"
    ],
    "frozen_score": 0.003160827794937029,
-   "frozen_flag_rate": 0.06402114763070124,
-   "frozen_decision": "keep",
-   "threshold": 0.8644186659215626,
+   "frozen_flag_rate": 0.929008808070795,
+   "frozen_decision": "retrain",
+   "threshold": 0.8633890914211982,
    "reference_month": 3,
    "trained_on": "months 0-2",
    "model_version": 1,

@@ -7,7 +7,7 @@ that turn scores into decisions are yours too (D3.1).
 import config
 import json
 import numpy as np
-from src import metrics
+from src import metrics, monitor
 
 # The decisions each track's system can make. predict() must return one of
 # these for your track; test_predict.py checks it.
@@ -75,11 +75,59 @@ def check_costs(track: int | None = None) -> None:
 #   flag rate  share of applications above the cutoff (direction: too many alarms)
 # A level of None means "never act on this signal".
 #
-# The levels are chosen by cost on past months whose labels have arrived
-# (monitor.label_check says which of those were failing). The newest month is
-# never used to choose its own levels.
+# The levels predict() uses are chosen on the train pool only (months 0-2), with
+# no deployment month, labelled or not: see train_levels(). choose_drift_levels()
+# and walk_forward() below choose levels by cost on labelled deployment months
+# instead; they are kept for the walk-forward row of the D3 comparison notebook.
 
 SIGNALS = (("psi", "alert", "retrain"), ("flag_rate", "flag_alert", "flag_retrain"))
+
+# PSI levels: how many times bigger than the largest shift between two train-pool
+# months a shift must be to alert / retrain. PSI grows with the square of a small
+# shift, so the PSI levels are these factors squared times the largest train PSI.
+SHIFT_ALERT, SHIFT_RETRAIN = 1.5, 2.0
+# Flag-rate levels: the false-alarm rate at which to alert / retrain. Retrain on the
+# line where monitor.label_check calls a month failing, alert halfway to it from 5%.
+FPR_ALERT, FPR_RETRAIN = 0.0625, monitor.FAILING_FPR
+
+
+def flag_rate_at_fpr(fpr: float, fraud_rate: float, recall: float) -> float:
+    """Share of applications flagged when legitimate ones are flagged at `fpr` and fraud at `recall`."""
+    return fpr * (1 - fraud_rate) + recall * fraud_rate
+
+
+def train_levels(scores_by_month: dict, y_valid, valid_month: int = 2) -> dict:
+    """The cutoff and the four levels, from the train pool only.
+
+    scores_by_month: {month: the model's scores} for the train-pool months, at least two.
+    y_valid: the labels of valid_month, the validation month, which is also the reference.
+    These are the only labels used.
+
+    - cutoff: 5% FPR on the validation month.
+    - flag-rate levels: the flag rate to expect if the false-alarm rate reached
+      FPR_ALERT / FPR_RETRAIN, at the validation month's fraud rate and recall.
+    - PSI levels: SHIFT_ALERT² / SHIFT_RETRAIN² times the largest PSI between two
+      train-pool months, so a shift 1.5 / 2 times bigger than any seen in training.
+      Months 0-1 are the model's own training months. A model fit on month 0 alone
+      and scored on month 2 out of time moves by no more (PSI 0.002 for XGBoost,
+      against 0.006 between months 0 and 1), so in-sample scores don't understate it.
+    """
+    if len(scores_by_month) < 2:
+        raise ValueError("train_levels needs the scores of at least two train-pool months")
+    y_valid = np.asarray(y_valid)
+    ref = np.asarray(scores_by_month[valid_month])
+    threshold = float(metrics.threshold_at_fpr(y_valid, ref, 0.05))
+    recall = float(np.mean(ref[y_valid == 1] >= threshold))
+    fraud_rate = float(y_valid.mean())
+    train_psi = max(monitor.psi(scores_by_month[a], scores_by_month[b])
+                    for a in scores_by_month for b in scores_by_month if a != b)
+    return {"threshold": threshold, "base_flag_rate": monitor.flag_rate(ref, threshold),
+            "alert": SHIFT_ALERT ** 2 * train_psi, "retrain": SHIFT_RETRAIN ** 2 * train_psi,
+            "flag_alert": flag_rate_at_fpr(FPR_ALERT, fraud_rate, recall),
+            "flag_retrain": flag_rate_at_fpr(FPR_RETRAIN, fraud_rate, recall),
+            "chosen_on": f"months {min(scores_by_month)}-{max(scores_by_month)} (train pool); "
+                         f"labels of month {valid_month} only",
+            "train_max_psi": train_psi, "valid_recall": recall, "valid_fraud_rate": fraud_rate}
 
 
 PSI_BACKSTOP = {"alert": 0.10, "retrain": 0.25}   # rule of thumb: 0.1 moderate, 0.25 large shift
@@ -186,40 +234,22 @@ def walk_forward(signals_by_month, failing_by_month, base_flag_rate, label_lag=1
     return rows
 
 
-def choose_thresholds(y_true, scores, signals_by_month, failing_by_month):
-    """Track 10: the 5% FPR score cutoff, plus the drift levels for alert and retrain.
-
-    y_true, scores: the validation month (labelled), scored by the model.
-    signals_by_month, failing_by_month: the labelled deployment months, see
-    choose_drift_levels. Saves to models/thresholds.json, which predict() reads.
+def calibrate(model, months, train_months=(0, 1, 2)):
+    """Everything predict() needs in thresholds.json, for any fitted model, from the
+    train pool only: train_levels() on the model's scores of months 0-2, with month 2
+    (validation) as the reference. No deployment month is read.
+    The demo uses it to compare models without a thresholds file for each.
     """
-    threshold = float(metrics.threshold_at_fpr(y_true, scores, 0.05))
-    base_flag_rate = float(np.mean(np.asarray(scores) >= threshold))
-    levels = choose_drift_levels(signals_by_month, failing_by_month)
-    result = {"threshold": threshold, "base_flag_rate": base_flag_rate, **levels}
+    valid_month = max(train_months)
+    scores = {m: monitor.score(model, months[m]) for m in train_months}
+    return train_levels(scores, months[valid_month]["fraud_bool"], valid_month)
+
+
+def choose_thresholds(model, months, model_name=""):
+    """Track 10: calibrate() the deployed model and save the result to
+    models/thresholds.json, which predict() reads. months: {month: DataFrame},
+    of which only the train-pool months 0-2 are used."""
+    result = {"model": model_name, **calibrate(model, months)} if model_name else calibrate(model, months)
     with open(config.MODELS_DIR / "thresholds.json", "w") as f:
         json.dump(result, f, indent=1)
     return result
-
-
-def calibrate(model, months, deployment=(3, 4, 5, 6, 7)):
-    """Everything predict() needs in thresholds.json, for any fitted model.
-
-    The same steps as the notebook's calibration cells: the 5% FPR cutoff and
-    the normal flag rate on month 2 (validation), then the drift levels chosen
-    by cost on the deployment months, once their labels have arrived.
-    The demo uses it to compare models without a thresholds file for each.
-    """
-    from src import monitor
-
-    y_valid = months[2]["fraud_bool"].to_numpy()
-    ref = monitor.score(model, months[2])
-    threshold = float(metrics.threshold_at_fpr(y_valid, ref, 0.05))
-    valid_recall = metrics.recall_at_fpr(y_valid, ref, 0.05)
-    signals, failing = {}, {}
-    for m in deployment:
-        s = monitor.score(model, months[m])
-        signals[m] = (monitor.psi(ref, s), monitor.flag_rate(s, threshold))
-        failing[m] = monitor.label_check(months[m]["fraud_bool"], s, threshold, valid_recall)["failing"]
-    return {"threshold": threshold, "base_flag_rate": monitor.flag_rate(ref, threshold),
-            **choose_drift_levels(signals, failing)}
