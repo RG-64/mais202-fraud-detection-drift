@@ -10,8 +10,8 @@ decision (keep, alert or retrain) and the reasons. When predict() says retrain, 
 retrains the model the way section 17 of the notebook does: same settings, fitted on months
 0 to m-1 (labels arrive a month late), and month m becomes the new reference. Month m has no
 labels yet, so the new cutoff is the one that flags the same share of month m as validation did. Later months are scored with the new model, still through
-predict(). When the slideshow ends, the slider moves through the months. The model picker
-replays the slideshow with any model saved in models/ (the default one uses thresholds.json,
+predict(). When the slideshow ends, the slider moves through the months. Picking a model
+plays the slideshow again with any model saved in models/ (the default one uses thresholds.json,
 the others are calibrated the same way when picked), and "Compare models" runs every saved
 model through the same monitor side by side. Under the
 decision, a chart compares legitimate and fraudulent applications on any column, in one
@@ -625,8 +625,25 @@ def render(timeline, upto, phase, compare, col, name=DEFAULT_MODEL):
             state_html(timeline, upto, phase, name), fig, note)
 
 
-def play(col, compare, name=DEFAULT_MODEL):
-    """The slideshow. Yields one page state per step; the slider unlocks at the end."""
+_LATEST: dict[str, int] = {}   # per browser tab: the id of its newest slideshow
+
+
+def wait(seconds: float, current) -> bool:
+    """Sleep, but give up as soon as a newer slideshow has started. False means stop."""
+    end = time.time() + seconds
+    while time.time() < end:
+        if not current():
+            return False
+        time.sleep(0.1)
+    return current()
+
+
+def play(col, compare, name=DEFAULT_MODEL, request: gr.Request = None):
+    """The slideshow. Yields one page state per step; the slider unlocks at the end. Picking another
+    model starts a new slideshow, and this one stops at its next step."""
+    session = getattr(request, "session_hash", None) or "local"
+    run_id = _LATEST[session] = _LATEST.get(session, 0) + 1
+    current = lambda: _LATEST.get(session) == run_id
     locked = gr.Slider(interactive=False)
     yield (None, "", message_html("Loading", f"Loading the saved run of the {html.escape(label(name))}."),
            None, "", locked, gr.Dropdown())
@@ -640,7 +657,8 @@ def play(col, compare, name=DEFAULT_MODEL):
     for m, phase in frames(timeline):
         yield (*render(timeline, m, phase, compare, col, name), gr.Slider(value=m, interactive=False),
                gr.Dropdown(value=str(m)))
-        time.sleep(PAUSE[phase])
+        if not wait(PAUSE[phase], current):
+            return
     yield (*render(timeline, MONTHS[-1], final_phase(timeline[-1]), compare, col, name),
            gr.Slider(value=MONTHS[-1], interactive=True), gr.Dropdown(value=str(MONTHS[-1])))
 
@@ -802,7 +820,6 @@ with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH
         "learned from: the monitor raises an **alert**, and past a second level it **retrains** the model.",
         elem_id="hero")
     with gr.Row(elem_id="controls"):
-        replay = gr.Button("▶  Play the months", variant="primary", scale=0, min_width=200)
         model_pick = gr.Dropdown([(label(n), n) for n in AVAILABLE], value=DEFAULT_MODEL, label="Model",
                                  scale=0, min_width=300)
         slider = gr.Slider(0, 7, value=0, step=1, label="Month (unlocks when the slideshow ends)", interactive=False, scale=1)
@@ -834,11 +851,11 @@ with gr.Blocks(title="Is the fraud model going stale?", **({} if STYLE_IN_LAUNCH
     play_outputs = show_outputs + [slider, dist_month]
     quiet = dict(show_progress="hidden")   # no loading outlines flashing on every step of the slideshow
     play_inputs = [column, compare, model_pick]
-    on_load = demo.load(play, inputs=play_inputs, outputs=play_outputs, concurrency_limit=8, **quiet)
-    on_play = replay.click(play, inputs=play_inputs, outputs=play_outputs, cancels=[on_load], concurrency_limit=8,
-                           trigger_mode="once", **quiet)   # a second click while it plays is ignored
-    model_pick.input(play, inputs=play_inputs, outputs=play_outputs, cancels=[on_load, on_play],
-                     concurrency_limit=8, **quiet)   # a new model replays the slideshow
+    demo.load(play, inputs=play_inputs, outputs=play_outputs, concurrency_limit=8, **quiet)
+    # Picking a model plays its months. "multiple" so a pick mid-slideshow isn't ignored; play()
+    # stops the older slideshow itself.
+    model_pick.input(play, inputs=play_inputs, outputs=play_outputs, concurrency_limit=8,
+                     trigger_mode="multiple", **quiet)
     slider.input(go_to, inputs=[slider, column, compare, model_pick], outputs=show_outputs + [dist_month], **quiet)
     compare_btn.click(compare_models, outputs=[compare_plot, compare_table], concurrency_limit=2,
                       trigger_mode="once", **quiet)
