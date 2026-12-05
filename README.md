@@ -15,7 +15,9 @@ whether to **keep** it, raise an **alert**, or **retrain** it.
   stability index) of the model's scores against month 2, and the **flag rate**
   (the share of applications over the cutoff). Each has an alert level and a
   retrain level, chosen on months 0-2 only. On retrain, the model is refit on
-  every month whose labels have arrived (labels come one month late).
+  every month whose labels have arrived (labels come one month late). The cutoff
+  is reset every month on the newest labelled month: 5% false alarms on month
+  m-1. Per-feature PSI against the reference month says which inputs moved.
 - **Test:** months 3-7, scored month by month as if deployed.
 
 ## Results on the test months (3-7)
@@ -35,6 +37,20 @@ months 5-7. The full analysis is in
 [`notebooks/track10_d3_test_comparison.ipynb`](notebooks/track10_d3_test_comparison.ipynb)
 and the numbers are in [`reports/d3_test_comparison.csv`](reports/d3_test_comparison.csv).
 A screen recording of the demo is in [`reports/`](reports/).
+
+**Since then: the cutoff follows the labels.** The table above keeps one cutoff
+until the next retrain. Resetting it every month to 5% false alarms on the
+previous month (whose labels have just arrived) fixes the too-strict months:
+
+| XGBoost + monitor, months 3-7 | Fraud caught at the cutoff | False alarms | Months failing (FPR > 7.5% or recall down 5 pts) |
+|---|---|---|---|
+| One cutoff until the next retrain | 52.9% | 4.7% | 4 (3, 5, 6, 7) |
+| **Cutoff reset on month m-1 labels** | **55.6%** | **5.3%** | **2 (3, 5)** |
+
+Same decisions (retrain after month 3, alerts in months 5 and 7). Fraud caught
+equals the best possible at 5% false alarms with hindsight (55.6%). The cost of a
+one-month lag: a sudden shift is followed, not anticipated (month 5 drops to 3.0%
+false alarms, then month 6 overshoots to 6.0%).
 
 ---
 
@@ -114,7 +130,8 @@ for month in range(8):
 ```
 
 `predict(month)` scores that month's applications with the deployed model and
-returns `{"score": PSI, "decision": "keep" | "alert" | "retrain", "reasons": [...]}`.
+returns `{"score": PSI, "decision": "keep" | "alert" | "retrain", "reasons": [...]}`,
+plus the flag rate, the cutoff and the per-feature PSI.
 With the saved model (never retrained here), months 0-2 say `keep` and month 3
 says `retrain` (flag rate 9.1%, retrain level 7.9%). The tests end with
 `19 passed, 40 skipped`. The skipped ones are for other tracks.
@@ -134,17 +151,22 @@ Cell 2: Cells 1 and 4 are enough to see it.
 
 **Things to try in the demo:**
 
-- **Watch the slideshow.** It plays months 0-7. Each month shows the PSI and flag
-  rate against their alert and retrain levels, the decision, and the reasons.
-  When the monitor says retrain, the page shows the model being refit and the new
-  cutoff. Once the slideshow ends, use the slider to jump to any month.
-- **Pick another model** (logistic regression, splines, decision tree). The
-  slideshow replays with that model under the same monitor.
-- **Compare models** runs every saved model through the monitor side by side,
-  with recall measured once each month's labels arrive.
-- **What do the applications look like?** Pick a column (e.g. `customer_age`,
-  `velocity_6h`) and two months to see how legitimate and fraudulent applicants
-  shift over time.
+- **Process the months yourself (Monitor page).** It opens on month 2
+  (validation). Each click on **Process month m** scores the next month and
+  shows the decision, the two drift signals against their levels, the cutoff
+  (reset on last month's labels), and how last month went now that its labels
+  are in. When the decision is retrain, the button becomes **Retrain**. The
+  month buttons jump back to any month already processed.
+- **Drift signals** (no labels) and **Performance** (labels, a month late) are
+  charted separately.
+- **Input drift** ranks the inputs by how far they drifted from the reference
+  month (per-feature PSI). The tick on each bar is the most that input moved
+  between training months. Click an input to compare its distribution in the
+  reference month and this month.
+- **Pick another model** (logistic regression, splines, decision tree) to run it
+  through the same monitor, or open **Compare models** to see them side by side.
+- **Replay page** (navbar, or `/replay`): the same run played as a slideshow
+  over months 0-7, then a slider. Handy for a quick demo.
 
 ---
 

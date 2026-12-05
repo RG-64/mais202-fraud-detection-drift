@@ -40,6 +40,7 @@ REQUIRED_KEYS = ("score", "decision", "reasons")
 # The deployed model. After changing it, rerun decision.choose_thresholds(model, months, name)
 # so that models/thresholds.json matches it, then `python app.py --precompute`.
 MODEL_FILE = "xgboost.joblib"
+VALID_MONTH = 2   # the validation month: the reference, and the cutoff in thresholds.json
 
 # The minimum each dict-shaped input has to carry. The loaders have the full
 # column lists; these are the ones a model can't do without.
@@ -134,11 +135,18 @@ def predict(x, model=None) -> dict:
     Track 10: x is a month. Two label-free signals are computed on that
     month's scores, because the newest month has no labels yet:
       - PSI against the reference month's scores (returned as "score")
-      - flag rate: share of applications at or above the current cutoff
+      - flag rate: share of applications at or above the cutoff
         (returned as "flag_rate")
     Either can trigger alert or retrain; the levels are in thresholds.json.
+    The cutoff ("cutoff") is reset every month on the previous month's labels,
+    which have arrived by then: 5% false alarms on month x-1, scored by the
+    current model (monitor.lagged_cutoff). Months 0-2 use the validation cutoff.
+    "feature_psi" ranks the inputs by how far they moved from the reference
+    month; the top three go in the reasons. It explains an alarm, never raises one.
 
     model: pass an object to use instead of load_model(). Handy for tests.
+    Optional keys: "reference_scores" and "reference_month" (after a retrain),
+    "threshold" (a fixed cutoff instead of the lagged one).
     """
     track = config.require_track()
     validate_input(track, x)
@@ -159,19 +167,32 @@ def predict(x, model=None) -> dict:
         reference = monitor.score(fitted, model["months"][2])
         model["reference_scores"] = reference
 
-    scores = monitor.score(fitted, model["months"][x])
+    rows = model["months"][x]
+    scores = monitor.score(fitted, rows)
     drift = monitor.psi(reference, scores)
-    cutoff = model.get("threshold", t["threshold"])    # the app replaces it after a retrain
+    cutoff = model.get("threshold")    # a caller can fix the cutoff; otherwise it follows the labels
+    if cutoff is None:
+        cutoff = monitor.lagged_cutoff(fitted, model["months"][x - 1]) if x > VALID_MONTH else float(t["threshold"])
     flags = monitor.flag_rate(scores, cutoff)
     decision = decide(drift, flags, t)
+    # Which inputs moved, against the same reference month as the scores. Explains an alarm; never triggers one.
+    inputs = monitor.feature_psi(model["months"][model.get("reference_month", 2)], rows)
 
-    def level(key, fmt):
-        return "never" if t.get(key) is None else format(t[key], fmt)
+    def verdict(value, alert, retrain, fmt):
+        if retrain is not None and value >= retrain:
+            return f"over the retrain level ({retrain:{fmt}})"
+        if alert is not None and value >= alert:
+            return f"over the alert level ({alert:{fmt}})"
+        return "normal" + ("" if alert is None else f" (alert at {alert:{fmt}})")
 
-    reasons = [
-        f"flag rate {flags:.1%} at cutoff {cutoff:.3f} (validation {t['base_flag_rate']:.1%}; "
-        f"alert at {level('flag_alert', '.1%')}, retrain at {level('flag_retrain', '.1%')})",
-        f"PSI {drift:.3f} against the reference month's scores "
-        f"(alert at {level('alert', '.3f')}, retrain at {level('retrain', '.3f')})",
+    signals = [
+        (flags >= (t.get("flag_alert") or np.inf),
+         f"Flag rate {flags:.1%}, {verdict(flags, t.get('flag_alert'), t.get('flag_retrain'), '.1%')}"),
+        (drift >= (t.get("alert") or np.inf),
+         f"Score PSI {drift:.3f}, {verdict(drift, t.get('alert'), t.get('retrain'), '.3f')}"),
     ]
-    return validate_output(track, {"score": drift, "flag_rate": flags, "decision": decision, "reasons": reasons})
+    reasons = [text for fired, text in sorted(signals, key=lambda s: not s[0])]   # the signal that fired first
+    top = [f"{col.replace('_', ' ')} ({v:.2f})" for col, v in list(inputs.items())[:3]]
+    reasons.append("Inputs that moved most: " + ", ".join(top))
+    return validate_output(track, {"score": drift, "flag_rate": flags, "decision": decision, "reasons": reasons,
+                                   "cutoff": cutoff, "feature_psi": inputs})
